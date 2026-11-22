@@ -138,5 +138,65 @@
     "academic_year": null,
     "student_verified_at": null,
     "university_id": "UNI000001"
+  },
+  {
+    "account_id": "4b562260-a7c1-499e-9e8a-132b80131132",
+    "student_code": "c12c6c49-c2ca-4109-8c7a-d7d64496015a",
+    "major": "Ngôn ngữ Anh",
+    "gender": "Nữ",
+    "date_of_birth": "2006-06-21",
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
+  },
+  {
+    "account_id": "205a6790-531c-4ae5-9826-e817232e41b4",
+    "student_code": "9e5182a9-36ce-4254-a472-8b14c8216784",
+    "major": "Truyền thông đa phương tiện",
+    "gender": "Nam",
+    "date_of_birth": "2007-10-21",
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
+  },
+  {
+    "account_id": "2dabb6df-7a05-4020-b54e-b8bac2218278",
+    "student_code": "fb8b630e-b2ea-415f-b31c-ab9841634f84",
+    "major": "Quản trị kinh doanh",
+    "gender": "Nữ",
+    "date_of_birth": "2007-06-21",
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000005"
+  },
+  {
+    "account_id": "74396931-532c-49f0-a3ea-9180d101d51a",
+    "student_code": "a7a00248-de54-4a12-8d7b-cebc2c7b7317",
+    "major": "Y học Cổ truyền",
+    "gender": "Nam",
+    "date_of_birth": "2007-09-21",
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000002"
+  },
+  {
+    "account_id": "3f513bfc-fccf-4a39-8e00-07526c63306c",
+    "student_code": "113f9bc8-032b-4e0e-9a4b-0274624f0eb3",
+    "major": "Quản trị kinh doanh",
+    "gender": "Nam",
+    "date_of_birth": "2006-11-23",
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
+  },
+  {
+    "account_id": "81658478-7026-4dd3-a4a0-7af5e95ac20b",
+    "student_code": "1de07e61-9cdd-43de-bab8-d271396a2944",
+    "major": "Y đa khoa",
+    "gender": "Nam",
+    "date_of_birth": "2008-01-23",
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000002"
   }
 ]

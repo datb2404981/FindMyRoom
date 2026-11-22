@@ -148,5 +148,11 @@
     "amenity_name": "Giờ giấc tự do",
     "category": "Khác",
     "description": ""
+  },
+  {
+    "amenity_id": "aaeb9781-b22f-4362-9dde-5b26a6d794d9",
+    "amenity_name": "Giặt ủi",
+    "category": "Tiện ích ngoại khu",
+    "description": ""
   }
 ]
