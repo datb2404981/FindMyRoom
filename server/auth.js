@@ -8,6 +8,7 @@ import { promisify } from 'node:util'
 import { reviewStore, houseAliases } from './reviews.js'
 import { roommateStore } from './roommates.js'
 import { readStudentProfile, updateStudentProfile } from './student-profile.js'
+import { ensureLandlord, readLandlordProfile, updateLandlordProfile } from './landlord-profile.js'
 import { jsonCollection, houseFields, rentalFields } from './json-collection.js'
 
 const scrypt = promisify(scryptCallback)
@@ -43,7 +44,7 @@ function accountFields(body, registration = false) {
   const phone = typeof body.phone === 'string' ? body.phone.trim() : ''
   if (!name || name.length > 100) throw fail(400, 'Họ và tên cần từ 1 đến 100 ký tự.', 'name')
   if (email.length > 254 || !/^\S+@\S+\.\S+$/.test(email)) throw fail(400, 'Email chưa đúng định dạng.', 'email')
-  if (!/^(03|05|07|08|09)\d{8}$/.test(phone)) throw fail(400, 'Nhập số điện thoại Việt Nam gồm 10 chữ số.', 'phone')
+  if (!/^0\d{9}$/.test(phone)) throw fail(400, 'Nhập số điện thoại Việt Nam gồm 10 chữ số.', 'phone')
   if (registration) {
     if (!['student', 'landlord'].includes(body.role)) throw fail(400, 'Vai trò không hợp lệ.', 'role')
     if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) throw fail(400, 'Mật khẩu cần từ 8 đến 128 ký tự.', 'password')
@@ -80,6 +81,7 @@ export function createAuthMiddleware({
   roommateImagesFile = join(dirname(rentalsFile), 'roommate_post_image.json'),
   roommateAmenitiesFile = join(dirname(rentalsFile), 'roommate_post_amenity.json'),
   studentsFile = join(dirname(rentalsFile !== defaultRentalFile ? rentalsFile : accountsFile), 'student_profile.json'),
+  landlordsFile = join(dirname(rentalsFile !== defaultRentalFile ? rentalsFile : accountsFile), 'landlord_profile.json'),
   universitiesFile = fileURLToPath(new URL('../data/university.json', import.meta.url)),
   sessions = new Map(),
 } = {}) {
@@ -91,9 +93,8 @@ export function createAuthMiddleware({
   const readHouses = async () => (await housesData.read()).map(house => {
     const parts = (house.address || '').split(',').map(part => part.trim())
     const rawWard = parts.length > 2 ? parts.at(-2) : ''
-    const cleanWard = rawWard.replace(/^(quận|phường)\s+/i, '').trim()
     const ward = /ninh\s*ki[eề]u/i.test(rawWard) ? 'Ninh Kiều' : rawWard
-    return { ...house, desc: house.rules || '', city: parts.at(-1) || '', ward, street: parts.slice(0, -2).join(', ') || house.address, rooms: 0, status: '\u0110ang ho\u1ea1t \u0111\u1ed9ng' }
+    return { ...house, desc: '', city: parts.at(-1) || '', ward, street: parts.slice(0, -2).join(', ') || house.address, status: '\u0110ang ho\u1ea1t \u0111\u1ed9ng' }
   })
   const updateHouses = housesData.update
   const rentalOwner = (post, houses) => houses.find(house => house.id === post.houseId)?.ownerId
@@ -206,10 +207,7 @@ export function createAuthMiddleware({
           if (body[field] != null && (typeof body[field] !== 'string' || body[field].length > 5000)) throw fail(400, 'Thông tin nhà trọ không hợp lệ.')
           house[field] = body[field] || ''
         }
-        house.rules ||= body.desc || ''
         house.status = body.status === 'Ẩn' ? 'Ẩn' : 'Đang hoạt động'
-        house.rooms = body.rooms == null ? 0 : Number(body.rooms)
-        if (!Number.isInteger(house.rooms) || house.rooms < 0) throw fail(400, 'Số phòng không hợp lệ.')
         for (const [field, limit] of [['latitude', 90], ['longitude', 180]]) {
           house[field] = body[field] == null ? null : Number(body[field])
           if (house[field] != null && (!Number.isFinite(house[field]) || Math.abs(house[field]) > limit)) throw fail(400, 'Tọa độ không hợp lệ.')
@@ -347,7 +345,8 @@ export function createAuthMiddleware({
       if (path === '/api/auth/session' && req.method === 'GET') {
         const user = await currentUser(req)
         const studentProfile = user?.role === 'student' ? await readStudentProfile(studentsFile, user.id, universitiesFile) : null
-        return reply(200, { user: user ? publicUser(user) : null, studentProfile })
+        const landlordProfile = user?.role === 'landlord' ? await readLandlordProfile(landlordsFile, user.id) : null
+        return reply(200, { user: user ? publicUser(user) : null, studentProfile, landlordProfile })
       }
       if (path === '/api/auth/logout' && req.method === 'POST') {
         sessions.delete(sessionId(req))
@@ -364,7 +363,8 @@ export function createAuthMiddleware({
           users.push(user)
           return user
         })
-        return reply(201, { ...startSession(req, res, user), studentProfile: null })
+        const landlordProfile = user.role === 'landlord' ? await ensureLandlord(landlordsFile, user) : null
+        return reply(201, { ...startSession(req, res, user), studentProfile: null, landlordProfile })
       }
       if (path === '/api/auth/login' && req.method === 'POST') {
         const body = await readBody(req)
@@ -373,7 +373,8 @@ export function createAuthMiddleware({
         const user = users.find(user => user.email.toLowerCase() === body.email.trim().toLowerCase())
         if (!user || !user.isActive || !await matchesPassword(body.password, user.passwordHash)) throw fail(401, 'Email hoặc mật khẩu không đúng.')
         const studentProfile = user.role === 'student' ? await readStudentProfile(studentsFile, user.id, universitiesFile) : null
-        return reply(200, { ...startSession(req, res, user), studentProfile })
+        const landlordProfile = user.role === 'landlord' ? await readLandlordProfile(landlordsFile, user.id) : null
+        return reply(200, { ...startSession(req, res, user), studentProfile, landlordProfile })
       }
       if (path === '/api/auth/profile' && req.method === 'PATCH') {
         const user = await currentUser(req)
@@ -382,6 +383,7 @@ export function createAuthMiddleware({
         const fields = accountFields(body)
         const role = body.role && ['student', 'landlord'].includes(body.role) ? body.role : undefined
         const studentPatch = {}
+        const landlordPatch = {}
         if ((role || user.role) === 'student') {
           if (body.gender !== undefined) {
             const gender = typeof body.gender === 'string' ? body.gender.trim() : ''
@@ -405,6 +407,20 @@ export function createAuthMiddleware({
             studentPatch.school = typeof body.school === 'string' ? body.school.trim() : ''
           }
         }
+        if ((role || user.role) === 'landlord') {
+          if (body.cccd !== undefined) {
+            if (body.cccd !== null && typeof body.cccd !== 'string') throw fail(400, 'Số chứng minh thư / CCCD không hợp lệ.', 'cccd')
+            const cccd = typeof body.cccd === 'string' ? body.cccd.trim() : ''
+            if (cccd && !/^\d{9,12}$/.test(cccd)) throw fail(400, 'Vui lòng nhập số chứng minh thư / CCCD hợp lệ (9–12 chữ số).', 'cccd')
+            landlordPatch.cccd = cccd
+          }
+          if (body.taxCode !== undefined) {
+            if (body.taxCode !== null && typeof body.taxCode !== 'string') throw fail(400, 'Mã số thuế không hợp lệ.', 'taxCode')
+            const taxCode = typeof body.taxCode === 'string' ? body.taxCode.trim() : ''
+            if (taxCode.length > 30) throw fail(400, 'Mã số thuế tối đa 30 ký tự.', 'taxCode')
+            landlordPatch.taxCode = taxCode
+          }
+        }
         const updated = await updateUsers(users => {
           if (users.some(other => other.id !== user.id && other.email.toLowerCase() === fields.email)) throw fail(409, 'Email này đã được đăng ký.', 'email')
           const stored = users.find(other => other.id === user.id)
@@ -416,7 +432,12 @@ export function createAuthMiddleware({
             ? await updateStudentProfile(studentsFile, updated, studentPatch, universitiesFile)
             : await readStudentProfile(studentsFile, updated.id, universitiesFile))
           : null
-        return reply(200, { user: publicUser(updated), studentProfile })
+        const landlordProfile = updated.role === 'landlord'
+          ? (Object.keys(landlordPatch).length
+            ? await updateLandlordProfile(landlordsFile, updated, landlordPatch)
+            : await ensureLandlord(landlordsFile, updated))
+          : null
+        return reply(200, { user: publicUser(updated), studentProfile, landlordProfile })
       }
       reply(404, { message: 'Không tìm thấy API.' })
     } catch (error) {

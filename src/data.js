@@ -128,7 +128,6 @@ export const boardingHouses = rawHouses.map((h) => {
     name: h.house_name,
     address: h.house_address,
     district: extractDistrict(h.house_address),
-    rooms: 36,
     status: 'Đang hoạt động',
     desc: h.rules || 'Trọ sạch sẽ, thoáng mát, an ninh tốt',
     rules: h.rules || '',

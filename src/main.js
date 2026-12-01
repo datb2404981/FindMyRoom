@@ -16,8 +16,21 @@ export const router = createRouter({
   history: createWebHashHistory(),
   scrollBehavior: (to, from, saved) => {
     if (saved) return saved;
-    if (to.path === "/" && from.path === "/" && to.query.sort !== from.query.sort && Object.keys({ ...to.query, ...from.query }).every(key => ['sort', 'page'].includes(key) || to.query[key] === from.query[key])) return false;
-    if (to.path === "/" && from.path === "/" && to.query.page !== from.query.page) return { el: "#home-listings", top: 24 };
+    if (to.path === "/" && from.path === "/") {
+      const sortOrSearch =
+        to.query.search === "1" ||
+        Object.keys({ ...to.query, ...from.query }).every(
+          (key) =>
+            key === "sort" ||
+            key.startsWith("sort_") ||
+            key === "page" ||
+            to.query[key] === from.query[key],
+        );
+      if (to.query.page && to.query.page !== from.query.page) {
+        return { el: "#home-listings", top: 24 };
+      }
+      if (sortOrSearch) return false;
+    }
     if (to.path === "/ghep-tro" && from.path === "/ghep-tro") return false;
     return { top: 0 };
   },

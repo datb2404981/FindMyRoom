@@ -19,3 +19,93 @@ export const canThoUrbanWards = [
   'Thốt Nốt',
   'Tân Lộc',
 ]
+
+// Toàn bộ phường, thị trấn, xã thuộc TP. Cần Thơ (bao gồm các phường đô thị hiện hành
+// và đầy đủ các đơn vị hành chính cấp xã/phường trước và sau sắp xếp).
+export const canThoAllWardsAndCommunes = [
+  ...canThoUrbanWards,
+  // Quận Ninh Kiều
+  'Xuân Khánh',
+  'Hưng Lợi',
+  'An Khánh',
+  'An Hòa',
+  'Thới Bình',
+  'An Cư',
+  'An Nghiệp',
+  'An Phú',
+  // Quận Bình Thủy
+  'Trà An',
+  'Trà Nóc',
+  'An Thới',
+  'Bùi Hữu Nghĩa',
+  'Long Hòa',
+  // Quận Cái Răng
+  'Lê Bình',
+  'Hưng Thạnh',
+  'Ba Láng',
+  'Thường Thạnh',
+  'Phú Thứ',
+  'Tân Phú',
+  // Quận Ô Môn
+  'Châu Văn Liêm',
+  'Thới Hòa',
+  'Long Hưng',
+  'Thới An',
+  'Trường Lạc',
+  // Quận Thốt Nốt
+  'Thới Thuận',
+  'Thuận An',
+  'Thạnh Hòa',
+  'Trung Kiên',
+  'Tân Hưng',
+  // Huyện Phong Điền
+  'Thị trấn Phong Điền',
+  'Xã Nhơn Ái',
+  'Xã Giai Xuân',
+  'Xã Tân Thới',
+  'Xã Trường Long',
+  'Xã Mỹ Khánh',
+  'Xã Nhơn Nghĩa',
+  // Huyện Cờ Đỏ
+  'Thị trấn Cờ Đỏ',
+  'Xã Trung An',
+  'Xã Trung Thạnh',
+  'Xã Thạnh Phú',
+  'Xã Trung Hưng',
+  'Xã Thới Hưng',
+  'Xã Đông Hiệp',
+  'Xã Đông Thắng',
+  'Xã Thới Đông',
+  'Xã Thới Xuân',
+  // Huyện Thới Lai
+  'Thị trấn Thới Lai',
+  'Xã Thới Thạnh',
+  'Xã Tân Thạnh',
+  'Xã Xuân Thắng',
+  'Xã Đông Bình',
+  'Xã Đông Thuận',
+  'Xã Thới Tân',
+  'Xã Trường Thắng',
+  'Xã Trường Thành',
+  'Xã Trường Xuân',
+  'Xã Trường Xuân A',
+  'Xã Trường Xuân B',
+  'Xã Định Môn',
+  // Huyện Vĩnh Thạnh
+  'Thị trấn Vĩnh Thạnh',
+  'Thị trấn Thạnh An',
+  'Xã Vĩnh Bình',
+  'Xã Thạnh Mỹ',
+  'Xã Vĩnh Trinh',
+  'Xã Thạnh An',
+  'Xã Thạnh Tiến',
+  'Xã Thạnh Thắng',
+  'Xã Thạnh Lợi',
+  'Xã Thạnh Qưới',
+  'Xã Thạnh Lộc',
+]
+
+export const canThoWardOptions = canThoAllWardsAndCommunes.map(unit => ({
+  value: unit,
+  label: /^(Xã|Thị trấn|Phường)\s+/i.test(unit) ? unit : `Phường ${unit}`,
+}))

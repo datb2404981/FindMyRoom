@@ -218,6 +218,11 @@ test("registration allows selecting role after signup and redirects accordingly"
   await expect(page.getByText("Bạn muốn tham gia với tư cách")).toBeVisible();
   await page.getByRole("radio", { name: "Chủ Trọ" }).click();
 
+  // Màn hình nhập CCCD cho chủ trọ
+  await expect(page.getByRole("heading", { name: "Chủ trọ", exact: true })).toBeVisible();
+  await page.getByLabel("Chứng minh thư / CCCD", { exact: true }).fill("091231231231");
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
+
   // Chuyển hướng tới trang quản lý nhà trọ
   await expect(page).toHaveURL(/quan-ly\/nha-tro/);
   const role = await page.evaluate(() => localStorage.getItem("findmyroom:role"));
@@ -243,6 +248,9 @@ test("registration allows selecting student role after signup and redirects to h
   // Màn hình chọn role xuất hiện sau khi đăng ký thành công
   await expect(page.getByText("Bạn muốn tham gia với tư cách")).toBeVisible();
   await page.getByRole("radio", { name: "Sinh Viên" }).click();
+  await expect(page.getByRole("heading", { name: "Sinh viên", exact: true })).toBeVisible();
+  await page.getByLabel("Mã số sinh viên", { exact: true }).fill("TEST-CTU");
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
 
   // Chuyển hướng tới trang chủ
   await expect(page).toHaveURL(/#\/$/);
