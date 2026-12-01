@@ -8,7 +8,7 @@ import {roommateDirectory,loadRoommates} from '../roommates'
 import {schools} from '../search-filters'
 import {state} from '../store'
 
-const defaults=()=>({locationMode:'place',school:'',district:'',gender:'',budgetMin:500000,budgetMax:2000000,amenities:[],nearby:[],habits:[]})
+const defaults=()=>({locationMode:'place',school:'',district:'',gender:'',amenities:[],nearby:[],habits:[]})
 const router=useRouter(),route=useRoute()
 const started=ref(!!route.query.start),preferences=ref(defaults()),notice=ref(''),stage=ref(null)
 const history=ref([])
@@ -41,8 +41,6 @@ function matchesFilters(p){
   (!f.district||p.district===f.district)&&
   (!f.school||normalizeSchool(p.school)===normalizeSchool(school?.name))&&
   (!f.gender||p.gender===f.gender)&&
-  p.price>=f.budgetMin&&
-  p.price<=f.budgetMax&&
   (!f.amenities?.length||f.amenities.every(a=>p.amenities?.includes(a)))&&
   (!f.nearby?.length||f.nearby.every(n=>p.nearby?.includes(n)))&&
   (!f.habits?.length||f.habits.every(h=>p.tags?.includes(h)||p.amenities?.includes(h)||p.lifestyles?.includes(h)))

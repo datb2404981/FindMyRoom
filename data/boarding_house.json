@@ -115,5 +115,23 @@
     "house_latitude": null,
     "house_longitude": null,
     "rules": "123"
+  },
+  {
+    "boarding_house_id": "house-1796126572698",
+    "account_id": "demo-landlord",
+    "house_name": "12312",
+    "house_address": "534345, Ninh Kiều, Cần Thơ",
+    "house_latitude": null,
+    "house_longitude": null,
+    "rules": "Giờ giấc tự do, giữ gìn vệ sinh chung."
+  },
+  {
+    "boarding_house_id": "house-1796127502301",
+    "account_id": "demo-landlord",
+    "house_name": "342424",
+    "house_address": "234, Ninh Kiều, Cần Thơ",
+    "house_latitude": null,
+    "house_longitude": null,
+    "rules": ""
   }
 ]

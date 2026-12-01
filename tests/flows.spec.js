@@ -688,6 +688,9 @@ test("signup creates an account that can log out and log back in", async ({ page
     .getByRole("button", { name: "Đăng ký", exact: true })
     .click();
   await page.getByRole("radio", { name: "Sinh Viên" }).click();
+  await expect(page.getByRole("heading", { name: "Sinh viên", exact: true })).toBeVisible();
+  await page.getByLabel("Mã số sinh viên", { exact: true }).fill("TEST-CTU");
+  await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
   await expect(page).toHaveURL(/#\/$/);
   await page.goto("/#/ho-so");
   await expect(

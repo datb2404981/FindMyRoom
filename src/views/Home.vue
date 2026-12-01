@@ -6,7 +6,7 @@ import Icon from "../components/Icon.vue";
 import RoomCard from "../components/RoomCard.vue";
 import SearchFilters from "../components/SearchFilters.vue";
 import { districts } from "../data";
-import { state } from "../store";
+import { state, searchState } from "../store";
 import {
   emptyFilters,
   filtersFromQuery,
@@ -29,8 +29,6 @@ const route = useRoute(),
   router = useRouter();
 const keyword = ref(""),
   filters = ref(emptyFilters());
-const keywordError = ref("");
-const keywordInput = ref(null);
 const filterControl = ref(null);
 const featuredTrack = ref(null),
   locationTrack = ref(null);
@@ -93,6 +91,11 @@ const isSearching = computed(() =>
   searchKeys.some((key) => Object.hasOwn(route.query, key)),
 );
 const queryError = computed(() => searchQueryError(route.query));
+const hasCriteria = computed(() =>
+  searchKeys.some(
+    (key) => key !== "search" && Object.hasOwn(route.query, key),
+  ),
+);
 const appliedFilters = computed(() => filtersFromQuery(route.query));
 const appliedKeyword = computed(() =>
   typeof route.query.q === "string" ? route.query.q.trim() : "",
@@ -103,12 +106,14 @@ const rentals = computed(() => {
 });
 const roommates = computed(() => publicRoommates(state.posts));
 const houses = computed(() => publicHouses(rentals.value));
-const priceOrder = computed(() => Object.fromEntries(
-  ['rentals', 'roommates', 'houses'].map(id => {
-    const order = route.query['sort_' + id] ?? (id === 'rentals' ? route.query.sort : '');
-    return [id, ['asc', 'desc'].includes(order) ? order : ''];
-  }),
-));
+const priceOrder = computed(() =>
+  Object.fromEntries(
+    ['rentals', 'roommates', 'houses'].map((id) => {
+      const order = route.query['sort_' + id] ?? (id === 'rentals' ? route.query.sort : '');
+      return [id, ['asc', 'desc'].includes(order) ? order : 'asc'];
+    }),
+  ),
+);
 const featuredRooms = computed(() => rentals.value.slice(0, 6));
 function scrollTrack(track, direction) {
   if (!track) return;
@@ -146,18 +151,6 @@ const groups = computed(() => {
       },
     ];
   }
-  if (!appliedKeyword.value) {
-    return [
-      {
-        id: "rentals",
-        title: "Phòng cho thuê",
-        summaryLabel: "phòng cho thuê",
-        icon: "home",
-        items: matching(rentals.value),
-        empty: "Chưa có phòng cho thuê phù hợp với tìm kiếm này.",
-      },
-    ].filter((group) => group.items.length > 0);
-  }
   return [
     {
       id: "rentals",
@@ -169,8 +162,8 @@ const groups = computed(() => {
     },
     {
       id: "roommates",
-      title: "Phòng ghép trọ",
-      summaryLabel: "phòng ghép trọ",
+      title: "Ghép trọ",
+      summaryLabel: "ghép trọ",
       icon: "users",
       items: matching(roommates.value),
       empty: "Chưa có phòng ghép trọ phù hợp với tìm kiếm này.",
@@ -191,15 +184,8 @@ const resultCount = computed(() =>
 const maxGroupCount = computed(() =>
   Math.max(0, ...groups.value.map((group) => group.items.length)),
 );
-const filterPageSize = 16;
-const searchPageSize = computed(() => appliedKeyword.value ? 8 : filterPageSize);
 const pageCount = computed(() =>
-  Math.max(
-    1,
-    ...groups.value.map((group) =>
-      Math.ceil(group.items.length / (isSearching.value ? searchPageSize.value : pageSize)),
-    ),
-  ),
+  Math.max(1, ...groups.value.map((group) => Math.ceil(group.items.length / pageSize))),
 );
 const currentPage = computed(() =>
   Math.min(Math.max(1, Number(route.query.page) || 1), pageCount.value),
@@ -222,28 +208,27 @@ const visibleGroups = computed(() =>
           return (pa - pb) * (order === "asc" ? 1 : -1);
         })
       : group.items;
-    const size = isSearching.value ? searchPageSize.value : pageSize;
     return {
       ...group,
-      visible: !isSearching.value && isMobile.value
-        ? items.slice(0, mobileLimit.value)
-        : items.slice((currentPage.value - 1) * size, currentPage.value * size),
+      visible: isSearching.value
+        ? items
+        : isMobile.value
+          ? items.slice(0, mobileLimit.value)
+          : items.slice((currentPage.value - 1) * pageSize, currentPage.value * pageSize),
     };
   }),
 );
 function setPriceOrder(groupId, order) {
+  if (priceOrder.value[groupId] === order) return;
   const query = { ...route.query };
   delete query.page;
-  if (priceOrder.value.rentals) query.sort_rentals = priceOrder.value.rentals;
   delete query.sort;
-  if (priceOrder.value[groupId] !== order) query['sort_' + groupId] = order;
-  else delete query['sort_' + groupId];
+  query['sort_' + groupId] = order;
   router.push({ path: "/", query });
 }
 watch(
   () => route.query,
   (query) => {
-    keywordError.value = "";
     mobileLimit.value = mobilePageSize;
     keyword.value = typeof query.q === "string" ? query.q : "";
     filters.value = filtersFromQuery(query);
@@ -253,15 +238,16 @@ watch(
 );
 function search() {
   filterControl.value?.close();
-  keywordError.value = "";
   router.push({
     path: "/",
-    query: { search: "1", ...queryFromFilters(filters.value, keyword.value) },
+    query: { search: "1", ...queryFromFilters(filters.value, searchState.keyword) },
   });
 }
-function editSearch() {
-  keywordInput.value?.focus();
-  keywordInput.value?.select();
+function reset() {
+  keyword.value = "";
+  searchState.keyword = "";
+  filters.value = emptyFilters();
+  router.push({ path: "/", query: { search: "1" } });
 }
 function goToPage(page) {
   if (page < 1 || page > pageCount.value || page === currentPage.value) return;
@@ -270,6 +256,91 @@ function goToPage(page) {
   else query.page = String(page);
   router.push({ path: "/", query });
 }
+let dragState = null;
+let inertiaFrame = 0;
+function stopInertia() {
+  if (inertiaFrame) {
+    cancelAnimationFrame(inertiaFrame);
+    inertiaFrame = 0;
+  }
+}
+function onGridDragMove(event) {
+  if (!dragState) return;
+  const now = performance.now();
+  const delta = event.clientX - dragState.startX;
+  if (!dragState.moved && Math.abs(delta) > 4) {
+    dragState.moved = true;
+    dragState.el.classList.add("is-dragging");
+  }
+  if (dragState.moved) {
+    dragState.el.scrollLeft = dragState.scrollLeft - delta;
+    const dt = now - dragState.lastTime;
+    if (dt > 0) {
+      const instantVelocity = (event.clientX - dragState.lastX) / dt;
+      dragState.velocity = dragState.velocity * 0.4 + instantVelocity * 0.6;
+    }
+    dragState.lastX = event.clientX;
+    dragState.lastTime = now;
+  }
+}
+function stopGridDrag() {
+  if (!dragState) return;
+  const { el, moved, velocity, lastTime } = dragState;
+  el.classList.remove("is-dragging");
+  window.removeEventListener("mousemove", onGridDragMove);
+  window.removeEventListener("mouseup", stopGridDrag);
+  if (moved) {
+    el.dataset.justDragged = "1";
+    requestAnimationFrame(() => { delete el.dataset.justDragged; });
+    const recent = performance.now() - lastTime < 80;
+    let v = recent ? Math.max(-3.5, Math.min(3.5, velocity * 1.15)) : 0;
+    if (Math.abs(v) > 0.05) {
+      let prev = performance.now();
+      const step = (now) => {
+        const dt = Math.min(32, now - prev);
+        prev = now;
+        const maxScroll = el.scrollWidth - el.clientWidth;
+        el.scrollLeft = Math.max(0, Math.min(maxScroll, el.scrollLeft - v * dt));
+        v *= Math.pow(0.95, dt / 16);
+        if (Math.abs(v) > 0.02 && el.scrollLeft > 0 && el.scrollLeft < maxScroll) {
+          inertiaFrame = requestAnimationFrame(step);
+        } else {
+          inertiaFrame = 0;
+        }
+      };
+      inertiaFrame = requestAnimationFrame(step);
+    }
+  }
+  dragState = null;
+}
+function startGridDrag(event) {
+  if (!isSearching.value || event.button !== 0) return;
+  stopInertia();
+  const el = event.currentTarget;
+  const now = performance.now();
+  dragState = {
+    el,
+    startX: event.clientX,
+    lastX: event.clientX,
+    lastTime: now,
+    scrollLeft: el.scrollLeft,
+    velocity: 0,
+    moved: false,
+  };
+  window.addEventListener("mousemove", onGridDragMove);
+  window.addEventListener("mouseup", stopGridDrag);
+}
+function preventDragClick(event) {
+  if (event.currentTarget?.dataset?.justDragged) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+onUnmounted(() => {
+  stopInertia();
+  window.removeEventListener("mousemove", onGridDragMove);
+  window.removeEventListener("mouseup", stopGridDrag);
+});
 </script>
 
 <template>
@@ -279,21 +350,6 @@ function goToPage(page) {
       <div class="container hero-content">
         <h1>Tìm phòng trọ ưng ý<br />tại TP Cần Thơ</h1>
         <p>Kết nối an toàn, muôn vàn phòng tốt!</p>
-        <form class="search-box" @submit.prevent="search" novalidate>
-          <div class="search-input">
-            <Icon name="search" /><input
-              ref="keywordInput"
-              v-model="keyword"
-              aria-label="Từ khóa tìm kiếm"
-              placeholder="Bạn muốn tìm trọ ở đâu?"
-              :aria-invalid="!!(keywordError || queryError)"
-              :aria-describedby="keywordError ? 'keyword-required-error' : queryError ? 'home-search-error' : undefined"
-              @input="keywordError = ''"
-            />
-          </div>
-          <SearchFilters ref="filterControl" v-model="filters" />
-          <p v-if="keywordError" id="keyword-required-error" class="error keyword-required-error" role="alert">{{ keywordError }}</p>
-        </form>
       </div>
     </section>
 
@@ -382,6 +438,12 @@ function goToPage(page) {
       </section>
     </template>
 
+    <section class="container home-filter-bar-section" aria-label="Bộ lọc tìm kiếm">
+      <form class="home-filter-bar" @submit.prevent="search" novalidate>
+        <SearchFilters ref="filterControl" v-model="filters" />
+      </form>
+    </section>
+
     <section
       id="home-listings"
       class="container home-listings"
@@ -400,7 +462,7 @@ function goToPage(page) {
         <span class="empty-icon"><Icon name="info" :size="32" /></span>
         <h2>Dữ liệu không hợp lệ!</h2>
         <p id="home-search-error">{{ queryError }}</p>
-        <button type="button" class="button primary" @click="editSearch">
+        <button type="button" class="button primary" @click="reset">
           Nhập lại tìm kiếm
         </button>
       </div>
@@ -408,7 +470,7 @@ function goToPage(page) {
         <span class="empty-icon"><Icon name="search" :size="32" /></span>
         <h2>Không tìm thấy kết quả phù hợp!</h2>
         <p>Thử thay đổi từ khóa, khu vực, khoảng giá hoặc tiện ích nhé.</p>
-        <button type="button" class="button primary" @click="editSearch">Nhập lại tìm kiếm</button>
+        <button type="button" class="button primary" @click="reset">Xóa bộ lọc</button>
       </div>
       <template v-else>
         <section
@@ -455,7 +517,14 @@ function goToPage(page) {
               </button>
             </div>
           </div>
-          <div v-if="group.visible.length" class="home-listing-grid">
+          <div
+            v-if="group.visible.length"
+            class="home-listing-grid"
+            @mousedown="startGridDrag"
+            @wheel="stopInertia"
+            @dragstart.prevent
+            @click.capture="preventDragClick"
+          >
             <RoomCard
               v-for="listing in group.visible"
               :key="listing.id"
@@ -479,7 +548,7 @@ function goToPage(page) {
         >
           Xem thêm phòng trọ
         </button>
-        <nav v-if="pageCount > 1 && (!isMobile || isSearching)" class="home-pagination" aria-label="Phân trang kết quả">
+        <nav v-if="!isSearching && !isMobile" class="home-pagination" aria-label="Phân trang kết quả">
           <button
             type="button"
             class="page-button"
@@ -517,6 +586,26 @@ function goToPage(page) {
 </template>
 
 <style scoped>
+.home-page {
+  overflow-x: clip;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: 360px;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 252, 245, 0.72) 0%, rgba(255, 252, 245, 0.32) 55%, rgba(255, 252, 245, 0.08) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
 .hero-art {
   opacity: 1;
   filter: none;
@@ -527,21 +616,43 @@ function goToPage(page) {
   text-wrap: balance;
   letter-spacing: -0.03em;
   color: var(--ink);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
 }
 .hero-content > p {
   line-height: 1.5;
   color: #1a221f;
   font-weight: 500;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
 }
-.search-box {
-  box-shadow: 0 12px 32px rgba(19, 20, 20, 0.16);
+.home-filter-bar-section {
+  padding-top: 28px;
 }
-.keyword-required-error {
-  width: 100%;
-  margin: 8px 0 0;
-  text-align: left;
+.home-filter-bar {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(19, 20, 20, 0.06);
+}
+.home-filter-bar :deep(.hero-search-filters) {
+  margin-top: 0;
+}
+@media (max-width: 800px) {
+  .home-page {
+  overflow-x: clip;
+}
+.hero {
+    min-height: 260px;
+  }
+  .home-filter-bar-section {
+    padding-top: 20px;
+  }
+  .home-filter-bar {
+    border-radius: 20px;
+    padding: 14px;
+  }
 }
 .locations .location-card:focus-visible {
   border-radius: 16px;
@@ -728,6 +839,39 @@ function goToPage(page) {
   font-size: 14px;
   line-height: 1.5;
 }
+.clear-filters-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+}
+.clear-filters-button:hover {
+  background: var(--cream-deep);
+}
+.clear-filters-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.home-listings-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .home-listings-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+}
 .home-listing-group {
   padding: 24px;
   border: 1px solid var(--line);
@@ -788,6 +932,34 @@ function goToPage(page) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
+}
+.search-listings .home-listing-grid {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: none;
+  padding: 4px;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: thin;
+}
+.search-listings .home-listing-grid.is-dragging {
+  cursor: grabbing;
+}
+.search-listings .home-listing-grid > :deep(.room-card) {
+  flex: 0 0 calc((100% - 60px) / 4);
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .search-listings .home-listing-grid > :deep(.room-card) {
+    flex-basis: calc((100% - 20px) / 2);
+  }
+}
+@media (max-width: 600px) {
+  .search-listings .home-listing-grid > :deep(.room-card) {
+    flex-basis: 85%;
+  }
 }
 .group-empty {
   padding: 35px 15px;
@@ -978,6 +1150,9 @@ function goToPage(page) {
     justify-content: center;
     gap: 16px;
   }
+  .search-listings .home-listing-grid {
+    justify-content: flex-start;
+  }
   .mobile-load-more {
     display: flex;
     margin: 0 auto;
@@ -1026,5 +1201,4 @@ function goToPage(page) {
     transition: none;
   }
 }
-
 </style>

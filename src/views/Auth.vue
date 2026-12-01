@@ -2,6 +2,8 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Icon from "../components/Icon.vue";
+import AppDropdown from "../components/AppDropdown.vue";
+import universities from "../../data/university.json";
 import { login, register, validateField, state, updateAccount } from "../store";
 
 const route = useRoute(),
@@ -13,6 +15,29 @@ const visible = ref(false),
   info = ref("");
 const roleStep = ref(false);
 const selectedRole = ref("");
+const cccdStep = ref(false);
+const cccdInput = ref("");
+const cccdError = ref("");
+const studentStep = ref(false);
+const universityOptions = universities.map((u) => ({
+  value: u.university_name,
+  label: u.university_name,
+}));
+const universityPrefixes = {
+  "Đại học Cần Thơ": "TEST-CTU",
+  "Trường Đại học Y Dược Cần Thơ": "TEST-CTUMP",
+  "Trường Đại học Kỹ thuật - Công nghệ Cần Thơ": "TEST-CTUT",
+  "Trường Đại học Tây Đô": "TEST-TDU",
+  "Trường Đại học Nam Cần Thơ": "TEST-NCTU",
+  "Trường Đại học Võ Trường Toản": "TEST-VTU",
+  "Trường Đại học FPT - Phân hiệu Cần Thơ": "TEST-FPTU",
+};
+const studentSchool = ref(universities[0]?.university_name || "Đại học Cần Thơ");
+const studentCodeInput = ref("");
+const studentError = ref("");
+const studentCodePlaceholder = computed(
+  () => universityPrefixes[studentSchool.value] || "TEST-SV",
+);
 const emit = defineEmits(["role-step"]);
 const form = reactive({
   name: "",
@@ -74,28 +99,111 @@ watch(
     visible.value = false;
     confirmVisible.value = false;
     roleStep.value = false;
+    cccdStep.value = false;
+    cccdInput.value = "";
+    cccdError.value = "";
+    studentStep.value = false;
+    studentSchool.value = universities[0]?.university_name || "Đại học Cần Thơ";
+    studentCodeInput.value = "";
+    studentError.value = "";
   },
 );
 
+async function finishRoleRedirect(role) {
+  const redirect = route.query.redirect;
+  const fallback = role === "landlord" ? "/quan-ly/nha-tro" : "/";
+  await router.replace(
+    typeof redirect === "string" &&
+      redirect.startsWith("/") &&
+      !redirect.startsWith("//") &&
+      !["/dang-nhap", "/dang-ky", "/ho-so"].includes(redirect)
+      ? redirect
+      : fallback,
+  );
+}
+
 async function chooseRole(role) {
+  if (busy.value) return;
   selectedRole.value = role;
+  info.value = "";
   busy.value = true;
   try {
     if (state.user && state.user.role !== role) {
       await updateAccount({ ...state.profile, role });
     }
-    const redirect = route.query.redirect;
-    const fallback = role === "landlord" ? "/quan-ly/nha-tro" : "/";
-    await router.replace(
-      typeof redirect === "string" &&
-        redirect.startsWith("/") &&
-        !redirect.startsWith("//") &&
-        !["/dang-nhap", "/dang-ky", "/ho-so"].includes(redirect)
-        ? redirect
-        : fallback,
-    );
+    if (role === "landlord") {
+      cccdStep.value = true;
+      cccdError.value = "";
+      cccdInput.value = state.profile?.cccd || "";
+      return;
+    }
+    if (role === "student") {
+      studentStep.value = true;
+      studentError.value = "";
+      studentSchool.value =
+        state.profile?.school || universities[0]?.university_name || "Đại học Cần Thơ";
+      const existing = state.profile?.studentId || "";
+      const prefix = `${universityPrefixes[studentSchool.value] || "TEST-SV"}-`;
+      studentCodeInput.value = existing.startsWith(prefix)
+        ? existing.slice(prefix.length)
+        : existing;
+      return;
+    }
+    await finishRoleRedirect(role);
   } catch (error) {
     info.value = error.message || "Không thể cập nhật vai trò.";
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function submitStudentInfo() {
+  if (busy.value) return;
+  if (!studentSchool.value) {
+    studentError.value = "Vui lòng chọn trường đại học / cao đẳng.";
+    return;
+  }
+  const code = studentCodeInput.value.trim();
+  if (!code) {
+    studentError.value = "Vui lòng nhập mã số sinh viên.";
+    return;
+  }
+  const fullStudentId = code.startsWith(`${studentCodePlaceholder.value}-`)
+    ? code
+    : `${studentCodePlaceholder.value}-${code}`;
+  studentError.value = "";
+  info.value = "";
+  busy.value = true;
+  try {
+    await updateAccount({
+      ...state.profile,
+      role: "student",
+      school: studentSchool.value,
+      studentId: fullStudentId,
+    });
+    await finishRoleRedirect("student");
+  } catch (error) {
+    info.value = error.message || "Không thể cập nhật thông tin sinh viên.";
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function submitLandlordCccd() {
+  if (busy.value) return;
+  const value = cccdInput.value.trim();
+  if (!/^\d{9,12}$/.test(value)) {
+    cccdError.value = "Vui lòng nhập số chứng minh thư / CCCD hợp lệ (9–12 chữ số).";
+    return;
+  }
+  cccdError.value = "";
+  info.value = "";
+  busy.value = true;
+  try {
+    await updateAccount({ ...state.profile, role: "landlord", cccd: value });
+    await finishRoleRedirect("landlord");
+  } catch (error) {
+    info.value = error.message || "Không thể cập nhật thông tin chủ trọ.";
   } finally {
     busy.value = false;
   }
@@ -165,7 +273,136 @@ async function submit() {
       >FindMyRoom
     </RouterLink>
 
+    <form
+      v-if="cccdStep"
+      class="role-standalone-card cccd-standalone-card"
+      @submit.prevent="submitLandlordCccd"
+      novalidate
+    >
+      <div class="cccd-top">
+        <button
+          type="button"
+          class="cccd-back"
+          :disabled="busy"
+          @click="cccdStep = false; cccdError = ''; info = ''"
+        >
+          <Icon name="back" :size="16" />
+          <span>Chọn lại vai trò</span>
+        </button>
+      </div>
+      <div class="cccd-badge-icon" aria-hidden="true">
+        <Icon name="shield" :size="26" />
+      </div>
+      <span class="cccd-eyebrow">Xác minh tài khoản</span>
+      <h1 class="cccd-standalone-title">Chủ trọ</h1>
+      <p class="cccd-subtitle">Nhập số CMND/CCCD để hoàn tất hồ sơ quản lý và đăng tin cho thuê.</p>
+      <hr class="cccd-divider" />
+      <label class="cccd-field">
+        <span class="cccd-label-row">
+          <span class="cccd-label">Chứng minh thư / CCCD</span>
+          <span class="cccd-hint">9–12 chữ số</span>
+        </span>
+        <div class="cccd-input-wrap" :class="{ 'is-invalid': !!cccdError }">
+          <Icon name="user" :size="18" class="cccd-input-icon" />
+          <input
+            v-model.trim="cccdInput"
+            type="text"
+            inputmode="numeric"
+            maxlength="12"
+            placeholder="091231231231"
+            aria-label="Chứng minh thư / CCCD"
+            :aria-invalid="!!cccdError"
+            @input="cccdError = ''"
+          />
+        </div>
+        <small v-if="cccdError" class="error cccd-error" role="alert">{{ cccdError }}</small>
+      </label>
+      <p class="cccd-privacy">
+        <Icon name="shield" :size="14" />
+        <span>Thông tin được bảo mật, chỉ dùng cho mục đích xác minh chủ trọ.</span>
+      </p>
+      <p v-if="info" class="error cccd-error" role="alert">{{ info }}</p>
+      <div class="cccd-actions">
+        <button type="submit" class="button primary cccd-submit" :disabled="busy">
+          <span>{{ busy ? "Đang xử lý..." : "Tiếp tục" }}</span>
+          <Icon v-if="!busy" name="arrow" :size="18" />
+        </button>
+      </div>
+    </form>
+
+    <form
+      v-else-if="studentStep"
+      class="role-standalone-card cccd-standalone-card"
+      @submit.prevent="submitStudentInfo"
+      novalidate
+    >
+      <div class="cccd-top">
+        <button
+          type="button"
+          class="cccd-back"
+          :disabled="busy"
+          @click="studentStep = false; studentError = ''; info = ''"
+        >
+          <Icon name="back" :size="16" />
+          <span>Chọn lại vai trò</span>
+        </button>
+      </div>
+      <div class="cccd-badge-icon student-badge-icon" aria-hidden="true">
+        <Icon name="school" :size="26" />
+      </div>
+      <span class="cccd-eyebrow student-eyebrow">Xác minh tài khoản</span>
+      <h1 class="cccd-standalone-title">Sinh viên</h1>
+      <p class="cccd-subtitle">Chọn trường đang theo học và nhập mã số sinh viên để hoàn tất hồ sơ.</p>
+      <hr class="cccd-divider" />
+      <div class="cccd-field">
+        <span class="cccd-label-row">
+          <span class="cccd-label">Trường</span>
+        </span>
+        <div class="student-dropdown-wrap">
+          <AppDropdown
+            v-model="studentSchool"
+            label="Trường"
+            placeholder="Chọn trường đại học"
+            :options="universityOptions"
+            @update:modelValue="studentError = ''"
+          />
+        </div>
+      </div>
+      <label class="cccd-field">
+        <span class="cccd-label-row">
+          <span class="cccd-label">Mã số sinh viên</span>
+          <span class="cccd-hint">Ví dụ: B2201234</span>
+        </span>
+        <div class="cccd-input-wrap" :class="{ 'is-invalid': !!studentError }">
+          <Icon name="user" :size="18" class="cccd-input-icon" />
+          <span class="student-code-prefix" aria-hidden="true">{{ studentCodePlaceholder }}-</span>
+          <input
+            v-model.trim="studentCodeInput"
+            type="text"
+            maxlength="32"
+            placeholder="Nhập mã số sinh viên"
+            aria-label="Mã số sinh viên"
+            :aria-invalid="!!studentError"
+            @input="studentError = ''"
+          />
+        </div>
+        <small v-if="studentError" class="error cccd-error" role="alert">{{ studentError }}</small>
+      </label>
+      <p class="cccd-privacy">
+        <Icon name="shield" :size="14" />
+        <span>Thông tin giúp kết nối đúng cộng đồng sinh viên cùng trường.</span>
+      </p>
+      <p v-if="info" class="error cccd-error" role="alert">{{ info }}</p>
+      <div class="cccd-actions">
+        <button type="submit" class="button primary cccd-submit" :disabled="busy">
+          <span>{{ busy ? "Đang xử lý..." : "Tiếp tục" }}</span>
+          <Icon v-if="!busy" name="arrow" :size="18" />
+        </button>
+      </div>
+    </form>
+
     <div
+      v-else
       class="role-standalone-card"
       role="radiogroup"
       aria-label="Bạn muốn tham gia với tư cách"
@@ -321,7 +558,7 @@ async function submit() {
               aria-label="Số điện thoại *"
               type="tel"
               autocomplete="tel"
-              placeholder="09xx xxx xxx"
+              placeholder="0xxx xxx xxx"
               :aria-invalid="!!errors.phone"
             />
             <small v-if="errors.phone" class="error">{{ errors.phone }}</small>
@@ -675,7 +912,250 @@ async function submit() {
   color: var(--muted, #647076);
 }
 
+.cccd-standalone-card {
+  max-width: 480px;
+  padding: 28px 38px 36px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 6px 6px 0px 0px rgba(19, 20, 20, 0.9);
+}
+
+.cccd-top {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 8px;
+}
+
+.cccd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  margin-left: -10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, #5c676d);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cccd-back:hover {
+  background: rgba(19, 20, 20, 0.05);
+  color: var(--ink, #131414);
+}
+
+.cccd-badge-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: #fdf1d6;
+  border: 1.5px solid var(--ink, #131414);
+  color: var(--ink, #131414);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 3px 0px 0px var(--gold, #f9c54d);
+}
+
+.cccd-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7c6018;
+  margin-bottom: 4px;
+}
+
+.cccd-standalone-title {
+  font-family: "PP Pangram Sans", "IBM Plex Sans", sans-serif;
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 700;
+  color: var(--ink, #131414);
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+
+.cccd-subtitle {
+  margin: 0 auto;
+  max-width: 340px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted, #5c676d);
+}
+
+.cccd-divider {
+  border: 0;
+  border-top: 1px solid #e5e8ea;
+  margin: 22px 0;
+}
+
+.cccd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  margin: 0 0 14px;
+}
+
+.cccd-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cccd-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #131414);
+}
+
+.cccd-hint {
+  font-size: 12px;
+  color: var(--muted, #647076);
+}
+
+.cccd-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid #c7cdd1;
+  border-radius: 12px;
+  background: #fcfcfb;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.cccd-input-wrap:focus-within {
+  border-color: var(--ink, #131414);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(249, 197, 77, 0.35);
+}
+
+.cccd-input-wrap.is-invalid {
+  border-color: #c93b2b;
+  box-shadow: 0 0 0 3px rgba(201, 59, 43, 0.12);
+}
+
+.cccd-input-icon {
+  color: #647076;
+  flex-shrink: 0;
+}
+
+.cccd-input-wrap input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: var(--ink, #131414);
+}
+
+.cccd-input-wrap input::placeholder {
+  color: #9aa3a9;
+  letter-spacing: 0.03em;
+}
+
+.cccd-privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 22px;
+  font-size: 12.5px;
+  color: var(--muted, #647076);
+}
+
+.cccd-error {
+  margin-top: 2px;
+  text-align: left;
+}
+
+.cccd-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.cccd-submit {
+  width: 100%;
+  height: 50px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ink, #131414);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 3px 3px 0px 0px rgba(19, 20, 20, 0.9);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cccd-submit:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px 0px rgba(19, 20, 20, 0.95);
+}
+
+.cccd-submit:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px 0px rgba(19, 20, 20, 0.9);
+}
+
+.student-badge-icon {
+  background: #e6f4f5;
+  box-shadow: 3px 3px 0px 0px #8fc8cf;
+}
+
+.student-eyebrow {
+  color: #1f5f67;
+}
+
+.student-dropdown-wrap :deep(.app-dropdown-trigger) {
+  height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid #c7cdd1;
+  border-radius: 12px;
+  background: #fcfcfb;
+  font-size: 15px;
+  color: var(--ink, #131414);
+}
+
+.student-dropdown-wrap :deep(.app-dropdown-trigger:focus-visible),
+.student-dropdown-wrap :deep(.app-dropdown-trigger[aria-expanded="true"]) {
+  border-color: var(--ink, #131414);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(143, 200, 207, 0.35);
+}
+
+.student-code-prefix {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #eef4f5;
+  border: 1px solid #cfe0e2;
+  color: #1f5f67;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  user-select: none;
+}
+
 @media (max-width: 600px) {
+  .cccd-standalone-card {
+    padding: 24px 20px 28px;
+    box-shadow: 4px 4px 0px 0px rgba(19, 20, 20, 0.9);
+  }
   .role-standalone-page {
     padding: 24px 16px;
     min-height: calc(100svh - 68px);

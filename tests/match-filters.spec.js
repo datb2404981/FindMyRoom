@@ -23,25 +23,6 @@ test('location tabs select actual schools or regions and reset restores candidat
   await expect(filters.getByRole('button', { name: /^Chọn trường học:/ })).toContainText('Tất cả trường học')
 })
 
-test('budget has two keyboard-operable handles that cannot cross', async ({ page }) => {
-  await page.goto('/#/ghep-tro')
-  const filters = panel(page)
-  const minimum = filters.getByRole('slider', { name: 'Giá tối thiểu mỗi người', exact: true })
-  const maximum = filters.getByRole('slider', { name: 'Giá tối đa mỗi người', exact: true })
-  await maximum.focus()
-  for (let index = 0; index < 10; index++) await page.keyboard.press('ArrowLeft')
-  await expect(maximum).toHaveValue('1000000')
-  await start(page)
-  await expect(page.locator('.person-card')).toContainText('Hoàng Hiếu')
-  await minimum.focus()
-  await page.keyboard.press('End')
-  await expect(minimum).toHaveValue('900000')
-  await maximum.focus()
-  await page.keyboard.press('Home')
-  await expect(maximum).toHaveValue('1000000')
-  await expect(page.locator('.person-card')).toContainText('Hoàng Hiếu')
-})
-
 test('whole amenity and lifestyle cards toggle and actually filter candidates', async ({ page }) => {
   await page.goto('/#/ghep-tro')
   const filters = panel(page)

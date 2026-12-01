@@ -3,7 +3,7 @@ import { ref, watch, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Icon from "./components/Icon.vue";
 import FooterInfoModal from "./components/FooterInfoModal.vue";
-import { state, canManagePosts, logout as endSession } from "./store";
+import { state, searchState, canManagePosts, logout as endSession } from "./store";
 const route = useRoute(),
   router = useRouter(),
   menu = ref(false),
@@ -14,6 +14,24 @@ const route = useRoute(),
   loggingOut = ref(false),
   footerTopic = ref(""),
   isAuthRoleStep = ref(false);
+
+watch(
+  () => route.query.q,
+  (q) => {
+    searchState.keyword = typeof q === "string" ? q : "";
+  },
+  { immediate: true },
+);
+
+function submitHeaderSearch() {
+  const query = route.path === "/" ? { ...route.query } : {};
+  delete query.page;
+  query.search = "1";
+  const trimmed = searchState.keyword.trim();
+  if (trimmed) query.q = trimmed;
+  else delete query.q;
+  router.push({ path: "/", query });
+}
 function closeAccount(event) {
   if (!accountRoot.value?.contains(event.target)) accountOpen.value = false;
 }
@@ -89,6 +107,23 @@ function onPostClick() {
           ></template
         >
       </nav>
+      <form
+        v-if="state.user?.role !== 'landlord'"
+        class="header-search-bar"
+        role="search"
+        @submit.prevent="submitHeaderSearch"
+      >
+        <Icon name="search" :size="17" class="header-search-icon" />
+        <input
+          v-model="searchState.keyword"
+          type="text"
+          aria-label="Từ khóa tìm kiếm"
+          placeholder="Tìm kiếm phòng trọ, khu vực..."
+        />
+        <button type="submit" class="button primary small header-search-submit">
+          Tìm kiếm
+        </button>
+      </form>
       <div class="header-actions">
         <RouterLink
           v-if="state.user?.role !== 'landlord'"
@@ -315,3 +350,101 @@ function onPostClick() {
   </nav>
   <FooterInfoModal v-if="footerTopic" :kind="footerTopic" @close="footerTopic = ''" />
 </template>
+
+<style scoped>
+.header-search-bar {
+  flex: 1 1 240px;
+  max-width: 400px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 3px 3px 3px 14px;
+  border: 1.5px solid #d5d0c3;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(19, 20, 20, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.header-search-bar:hover {
+  border-color: #b5afa0;
+}
+
+.header-search-bar:focus-within {
+  border-color: var(--ink, #131414);
+  box-shadow: 0 0 0 3px rgba(249, 197, 77, 0.32);
+}
+
+.header-search-icon {
+  color: #6b767c;
+  flex-shrink: 0;
+}
+
+.header-search-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink, #131414);
+}
+
+.header-search-bar input::placeholder {
+  color: #8b959b;
+}
+
+.button.primary.small.header-search-submit {
+  flex-shrink: 0;
+  min-height: 0;
+  height: 35px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .site-header {
+    height: auto;
+    min-height: 68px;
+    padding-block: 10px;
+  }
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .header-search-bar {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding-block: 8px;
+  }
+  .header-search-bar {
+    max-width: 100%;
+    height: 40px;
+    padding: 3px 3px 3px 12px;
+  }
+  .button.primary.small.header-search-submit {
+    height: 31px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+}
+</style>

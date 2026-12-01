@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import RentalPostEditor from '../components/RentalPostEditor.vue'
 import AppDropdown from '../components/AppDropdown.vue'
-import { canThoUrbanWards } from '../data/can-tho-wards'
+import { canThoAllWardsAndCommunes, canThoWardOptions } from '../data/can-tho-wards'
 import { rooms, money } from '../data'
 import { state, validateField, updateManagedPost } from '../store'
 import { saveHouse, deleteHouse } from '../houses'
@@ -65,7 +65,6 @@ const houseCity = 'Cần Thơ'
 const form = reactive({
   name: '',
   address: '',
-  rooms: 1,
   status: 'Đang hoạt động',
   desc: '',
   rules: '',
@@ -103,8 +102,8 @@ const fileInput = ref(null)
 const nearbyOptions = ['Đại học Cần Thơ', 'Đại học Y Dược Cần Thơ', 'Đại học FPT Cần Thơ', 'Đại học Kỹ thuật - Công nghệ Cần Thơ', 'Đại học Nam Cần Thơ', 'Bến Ninh Kiều', 'Chợ nổi Cái Răng']
 const wardOptions = computed(() => [
   { value: '', label: 'Chọn phường / xã' },
-  ...canThoUrbanWards.map(ward => ({ value: ward, label: `Phường ${ward}` })),
-  ...(form.ward && !canThoUrbanWards.includes(form.ward) && !/ninh\s*ki[eề]u/i.test(form.ward)
+  ...canThoWardOptions,
+  ...(form.ward && !canThoAllWardsAndCommunes.includes(form.ward) && !/ninh\s*ki[eề]u/i.test(form.ward)
     ? [{ value: form.ward, label: `${form.ward} (địa chỉ cũ)` }]
     : []),
 ])
@@ -123,7 +122,10 @@ function open(h) {
   const parts = address.split(',').map(s => s.trim())
   const street = h?.street || parts[0] || ''
   const rawWard = h?.ward || (parts.length > 2 ? parts[1] : (parts.length === 2 ? parts[0] : ''))
-  const ward = /ninh\s*ki[eề]u/i.test(rawWard) ? 'Ninh Kiều' : rawWard
+  const strippedWard = rawWard.replace(/^Phường\s+/i, '').trim()
+  const ward = /ninh\s*ki[eề]u/i.test(rawWard)
+    ? 'Ninh Kiều'
+    : (canThoAllWardsAndCommunes.includes(strippedWard) ? strippedWard : rawWard)
 
   const initialImages = Array.isArray(h?.images) && h.images.length
     ? [...h.images]
@@ -132,7 +134,6 @@ function open(h) {
   Object.assign(form, {
     name: h?.name || '',
     address: address,
-    rooms: h?.rooms || 1,
     status: h?.status || 'Đang hoạt động',
     desc: h?.desc || '',
     rules: h?.rules || '',
@@ -301,9 +302,8 @@ async function save() {
     ...form,
     id: editingId.value || 'house-' + Date.now(),
     name: form.name.trim(),
-    desc: form.desc.trim() || 'Trọ sạch sẽ, thoáng mát, an ninh tốt.',
-    rules: form.rules.trim() || 'Giờ giấc tự do, giữ gìn vệ sinh chung.',
-    rooms: editingId.value ? (state.houses.find(h => h.id === editingId.value)?.rooms ?? form.rooms ?? 0) : (form.rooms || 0),
+    desc: form.desc.trim(),
+    rules: form.rules.trim(),
     status: form.status || 'Đang hoạt động',
     city: houseCity,
     ward: form.ward,
@@ -407,7 +407,6 @@ async function remove() {
       <div v-if="state.houses.length" class="table-header">
         <span>Thông tin nhà trọ</span>
         <span>Địa chỉ</span>
-        <span>Số phòng</span>
         <span>Thao tác</span>
       </div>
 
@@ -426,7 +425,6 @@ async function remove() {
           </div>
         </div>
         <p class="house-address"><Icon name="pin" :size="16" />{{ h.address }}</p>
-        <span class="house-room-count"><Icon name="home" :size="16" />{{ h.rooms }} phòng</span>
         <div class="inline house-actions">
           <button
             class="icon-button manage-edit"
@@ -1068,7 +1066,7 @@ async function remove() {
 
 .table-header,
 .house-row {
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) 100px 100px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) 100px;
   gap: 20px;
 }
 .table-header {
@@ -1106,8 +1104,7 @@ async function remove() {
   font-size: 11px;
   line-height: 1.5;
 }
-.house-row .house-address,
-.house-room-count {
+.house-row .house-address {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1161,10 +1158,6 @@ async function remove() {
   .house-summary,
   .house-row .house-address {
     grid-column: 1 / -1;
-  }
-  .house-row > .house-room-count {
-    grid-column: 1;
-    grid-row: auto;
   }
   .house-row > .house-actions {
     grid-column: 2;

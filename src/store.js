@@ -72,6 +72,7 @@ try {
   sessionStorage.removeItem("findmyroom-session-v1");
 } catch {}
 export const state = reactive({ ...defaults(), user: null });
+export const searchState = reactive({ keyword: "" });
 export const canManagePosts = computed(
   () =>
     state.user?.role === "landlord" ||
@@ -97,18 +98,26 @@ async function persist() {
 }
 watch(state, persist, { deep: true, flush: "sync" });
 
-async function applyUser(user, studentProfile = null) {
+async function applyUser(user, studentProfile = null, landlordProfile = null) {
   await persist();
   const base = defaults();
   const saved = await savedData(storageKey(user));
-  const serverProfile = studentProfile
-    ? {
-        ...(studentProfile.gender ? { gender: studentProfile.gender } : {}),
-        ...(studentProfile.major ? { major: studentProfile.major } : {}),
-        ...(studentProfile.birth ? { birth: studentProfile.birth } : {}),
-        ...(studentProfile.school ? { school: studentProfile.school } : {}),
-      }
-    : {};
+  const serverProfile = {
+    ...(studentProfile
+      ? {
+          ...(studentProfile.gender ? { gender: studentProfile.gender } : {}),
+          ...(studentProfile.major ? { major: studentProfile.major } : {}),
+          ...(studentProfile.birth ? { birth: studentProfile.birth } : {}),
+          ...(studentProfile.school ? { school: studentProfile.school } : {}),
+        }
+      : {}),
+    ...(landlordProfile
+      ? {
+          ...(landlordProfile.cccd !== undefined ? { cccd: landlordProfile.cccd } : {}),
+          ...(landlordProfile.taxCode !== undefined ? { taxCode: landlordProfile.taxCode } : {}),
+        }
+      : {}),
+  };
   hydrating = true;
   Object.assign(state, base, saved, {
     user,
@@ -141,8 +150,11 @@ async function applyUser(user, studentProfile = null) {
   } catch {}
   if (user?.role === 'landlord') {
     try {
+      const savedById = new Map((saved.houses || []).map(h => [h.id, h]))
       const remote = await loadHouses()
-      const owned = remote.filter(house => house.ownerId === user.id)
+      const owned = remote
+        .filter(house => house.ownerId === user.id)
+        .map(house => ({ ...house, desc: house.desc || savedById.get(house.id)?.desc || '' }))
       // Publish only old user-created houses, never the bundled sample houses.
       for (const house of saved.houses || []) {
         if (!house.ownerId && !boardingHouses.some(sample => sample.id === house.id) && !remote.some(item => item.id === house.id)) {
@@ -203,19 +215,19 @@ async function authRequest(path, body, method = "POST") {
 
 export async function restoreSession() {
   try {
-    const { user, studentProfile } = await authRequest("session", undefined, "GET");
-    await applyUser(user, studentProfile);
+    const { user, studentProfile, landlordProfile } = await authRequest("session", undefined, "GET");
+    await applyUser(user, studentProfile, landlordProfile);
   } catch {
     await applyUser(null);
   }
 }
 export async function login(credentials) {
-  const { user, studentProfile } = await authRequest("login", credentials);
-  await applyUser(user, studentProfile);
+  const { user, studentProfile, landlordProfile } = await authRequest("login", credentials);
+  await applyUser(user, studentProfile, landlordProfile);
 }
 export async function register(account) {
-  const { user, studentProfile } = await authRequest("register", account);
-  await applyUser(user, studentProfile);
+  const { user, studentProfile, landlordProfile } = await authRequest("register", account);
+  await applyUser(user, studentProfile, landlordProfile);
 }
 export async function logout() {
   await authRequest("logout");
@@ -224,10 +236,10 @@ export async function logout() {
 export async function updateAccount(profile) {
   const payload = { name: profile.name, email: profile.email, phone: profile.phone };
   if (profile.role) payload.role = profile.role;
-  for (const field of ['school', 'gender', 'major', 'birth']) {
+  for (const field of ['school', 'gender', 'major', 'birth', 'cccd', 'taxCode']) {
     if (profile[field] !== undefined) payload[field] = profile[field];
   }
-  const { user, studentProfile } = await authRequest("profile", payload, "PATCH");
+  const { user, studentProfile, landlordProfile } = await authRequest("profile", payload, "PATCH");
   const nextProfile = { ...state.profile, ...profile,
     name: user.name,
     email: user.email,
@@ -239,6 +251,12 @@ export async function updateAccount(profile) {
           major: studentProfile.major ?? profile.major ?? state.profile.major,
           birth: studentProfile.birth ?? profile.birth ?? state.profile.birth,
           school: studentProfile.school ?? profile.school ?? state.profile.school,
+        }
+      : {}),
+    ...(landlordProfile
+      ? {
+          cccd: landlordProfile.cccd ?? profile.cccd ?? state.profile.cccd,
+          taxCode: landlordProfile.taxCode ?? profile.taxCode ?? state.profile.taxCode,
         }
       : {}),
   };
@@ -299,7 +317,7 @@ export function validateField(key, value) {
   if (!v) return "Vui lòng điền thông tin này.";
   if (/email/i.test(key) && !/^\S+@\S+\.\S+$/.test(v))
     return "Email chưa đúng định dạng.";
-  if (/phone|zalo/i.test(key) && !/^(03|05|07|08|09)\d{8}$/.test(v))
+  if (/phone|zalo/i.test(key) && !/^0\d{9}$/.test(v))
     return "Nhập số điện thoại Việt Nam gồm 10 chữ số.";
   if (
     /price|perPerson|area|people|electric|water|deposit|count|internet/i.test(key) &&
