@@ -13,21 +13,28 @@ const route = useRoute(),
   logoutError = ref(""),
   loggingOut = ref(false),
   footerTopic = ref(""),
-  isAuthRoleStep = ref(false);
+  isAuthRoleStep = ref(false),
+  headerSearchInput = ref(null),
+  headerSearchError = ref("");
 
 watch(
   () => route.query.q,
   (q) => {
     searchState.keyword = typeof q === "string" ? q : "";
+    headerSearchError.value = "";
   },
   { immediate: true },
 );
 
 function submitHeaderSearch() {
   const trimmed = searchState.keyword.trim();
-  const query = { search: "1" };
-  if (trimmed) query.q = trimmed;
-  router.push({ path: "/", query });
+  if (!trimmed) {
+    headerSearchError.value = "Vui lòng nhập từ khóa tìm kiếm";
+    headerSearchInput.value?.focus();
+    return;
+  }
+  headerSearchError.value = "";
+  router.push({ path: "/", query: { search: "1", q: trimmed } });
 }
 function closeAccount(event) {
   if (!accountRoot.value?.contains(event.target)) accountOpen.value = false;
@@ -107,19 +114,34 @@ function onPostClick() {
       <form
         v-if="state.user?.role !== 'landlord'"
         class="header-search-bar"
+        :class="{ 'is-invalid': !!headerSearchError }"
         role="search"
+        novalidate
         @submit.prevent="submitHeaderSearch"
       >
         <Icon name="search" :size="17" class="header-search-icon" />
         <input
+          ref="headerSearchInput"
           v-model="searchState.keyword"
           type="text"
           aria-label="Từ khóa tìm kiếm"
           placeholder="Tìm kiếm phòng trọ, khu vực..."
+          :aria-invalid="!!headerSearchError"
+          :aria-describedby="headerSearchError ? 'header-search-error' : undefined"
+          @input="headerSearchError = ''"
+          @keydown.esc="headerSearchError = ''"
         />
         <button type="submit" class="button primary small header-search-submit">
           Tìm kiếm
         </button>
+        <p
+          v-if="headerSearchError"
+          id="header-search-error"
+          class="header-search-error"
+          role="alert"
+        >
+          {{ headerSearchError }}
+        </p>
       </form>
       <div class="header-actions">
         <RouterLink
@@ -354,6 +376,7 @@ function onPostClick() {
 }
 
 .header-search-bar {
+  position: relative;
   flex: 1 1 280px;
   max-width: 440px;
   min-width: 0;
@@ -378,6 +401,29 @@ function onPostClick() {
 .header-search-bar:focus-within {
   border-color: var(--ink, #131414);
   box-shadow: 0 0 0 3px rgba(249, 197, 77, 0.32);
+}
+
+.header-search-bar.is-invalid {
+  border-color: #c93b2b;
+  box-shadow: 0 0 0 3px rgba(201, 59, 43, 0.14);
+}
+
+.header-search-error {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 12px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #fff5f4;
+  border: 1px solid #f0b9b2;
+  color: #b42318;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(19, 20, 20, 0.1);
+  z-index: 25;
 }
 
 .header-search-icon {
