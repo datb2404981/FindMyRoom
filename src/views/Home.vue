@@ -151,6 +151,18 @@ const groups = computed(() => {
       },
     ];
   }
+  if (!appliedKeyword.value) {
+    return [
+      {
+        id: "rentals",
+        title: "Phòng cho thuê",
+        summaryLabel: "phòng cho thuê",
+        icon: "home",
+        items: matching(rentals.value),
+        empty: "Chưa có phòng cho thuê phù hợp với tìm kiếm này.",
+      },
+    ].filter((group) => group.items.length > 0);
+  }
   return [
     {
       id: "rentals",
@@ -226,21 +238,26 @@ function setPriceOrder(groupId, order) {
   query['sort_' + groupId] = order;
   router.push({ path: "/", query });
 }
+function closeFilters() {
+  const controls = Array.isArray(filterControl.value) ? filterControl.value : [filterControl.value];
+  controls.forEach((control) => control?.close?.());
+}
 watch(
   () => route.query,
   (query) => {
     mobileLimit.value = mobilePageSize;
     keyword.value = typeof query.q === "string" ? query.q : "";
     filters.value = filtersFromQuery(query);
-    filterControl.value?.close();
+    closeFilters();
   },
   { immediate: true },
 );
 function search() {
-  filterControl.value?.close();
+  closeFilters();
+  searchState.keyword = "";
   router.push({
     path: "/",
-    query: { search: "1", ...queryFromFilters(filters.value, searchState.keyword) },
+    query: { search: "1", ...queryFromFilters(filters.value) },
   });
 }
 function reset() {
@@ -438,12 +455,6 @@ onUnmounted(() => {
       </section>
     </template>
 
-    <section class="container home-filter-bar-section" aria-label="Bộ lọc tìm kiếm">
-      <form class="home-filter-bar" @submit.prevent="search" novalidate>
-        <SearchFilters ref="filterControl" v-model="filters" />
-      </form>
-    </section>
-
     <section
       id="home-listings"
       class="container home-listings"
@@ -467,6 +478,14 @@ onUnmounted(() => {
         </button>
       </div>
       <div v-else-if="!resultCount" class="home-empty-state" role="status">
+        <form
+          v-if="!(isSearching && appliedKeyword)"
+          class="home-filter-bar home-filter-bar-empty"
+          @submit.prevent="search"
+          novalidate
+        >
+          <SearchFilters ref="filterControl" v-model="filters" />
+        </form>
         <span class="empty-icon"><Icon name="search" :size="32" /></span>
         <h2>Không tìm thấy kết quả phù hợp!</h2>
         <p>Thử thay đổi từ khóa, khu vực, khoảng giá hoặc tiện ích nhé.</p>
@@ -480,6 +499,14 @@ onUnmounted(() => {
           :class="'group-' + group.id"
           :aria-labelledby="'heading-' + group.id"
         >
+          <form
+            v-if="group.id === 'rentals' && !(isSearching && appliedKeyword)"
+            class="home-filter-bar"
+            @submit.prevent="search"
+            novalidate
+          >
+            <SearchFilters ref="filterControl" v-model="filters" />
+          </form>
           <div class="listing-group-heading">
             <div>
               <span class="listing-group-icon"
@@ -624,34 +651,33 @@ onUnmounted(() => {
   font-weight: 500;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
 }
-.home-filter-bar-section {
-  padding-top: 28px;
-}
 .home-filter-bar {
+  width: 100%;
   max-width: 920px;
-  margin: 0 auto;
-  padding: 12px 16px;
+  margin: 0 auto 22px;
+  padding: 10px 14px;
   background: #ffffff;
   border: 1.5px solid var(--line);
   border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(19, 20, 20, 0.06);
+  box-shadow: 0 4px 14px rgba(19, 20, 20, 0.05);
+}
+.home-filter-bar-empty {
+  margin-bottom: 12px;
 }
 .home-filter-bar :deep(.hero-search-filters) {
   margin-top: 0;
 }
-@media (max-width: 800px) {
-  .home-page {
+.home-page {
   overflow-x: clip;
 }
-.hero {
+@media (max-width: 800px) {
+  .hero {
     min-height: 260px;
-  }
-  .home-filter-bar-section {
-    padding-top: 20px;
   }
   .home-filter-bar {
     border-radius: 20px;
-    padding: 14px;
+    padding: 12px;
+    margin-bottom: 18px;
   }
 }
 .locations .location-card:focus-visible {

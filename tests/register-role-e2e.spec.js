@@ -206,11 +206,18 @@ test('E2E from registration: Landlord (Chủ Trọ) then Student (Sinh Viên) fu
   await expect(page.getByLabel('Họ và tên', { exact: true })).toHaveValue('Sinh Viên Đã Sửa')
   await expect(page.getByLabel('Ngành học', { exact: true })).toHaveValue('Kỹ thuật phần mềm')
 
-  // 3. Tìm kiếm & Bộ lọc ở trang chủ (/), Xem chi tiết phòng (/phong/:id), Chi tiết nhà trọ (/nha-tro/:id) & Đánh giá
+  // 3. Tìm kiếm bằng bộ lọc (chỉ hiện Phòng cho thuê) & Tìm kiếm bằng từ khóa trên header
   await page.goto('/#/')
-  await page.getByRole('textbox', { name: 'Từ khóa tìm kiếm', exact: true }).fill(liveRentalTitle)
   await page.locator('.hero-search-filters').getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
   await expect(page).toHaveURL(/search=1/)
+  await expect(page.locator('.group-rentals')).toBeVisible()
+  await expect(page.locator('.group-roommates')).toHaveCount(0)
+  await expect(page.locator('.group-houses')).toHaveCount(0)
+
+  await page.locator('.header-search-bar').getByRole('textbox', { name: 'Từ khóa tìm kiếm', exact: true }).fill(liveRentalTitle)
+  await page.locator('.header-search-bar').getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
+  await expect(page).toHaveURL(/search=1/)
+  await expect(page.locator('.home-filter-bar')).toHaveCount(0)
   await expect(page.locator('.group-rentals').getByRole('button', { name: 'Giá tăng dần', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.locator('.group-rentals').getByRole('button', { name: 'Giá giảm dần', exact: true }).click()
   await expect(page.locator('.group-rentals').getByRole('button', { name: 'Giá giảm dần', exact: true })).toHaveAttribute('aria-pressed', 'true')

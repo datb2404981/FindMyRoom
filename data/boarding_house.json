@@ -133,5 +133,14 @@
     "house_latitude": null,
     "house_longitude": null,
     "rules": ""
+  },
+  {
+    "boarding_house_id": "house-1796129034969",
+    "account_id": "55b93e37-e1da-46d6-9515-0ba906331859",
+    "house_name": "Nhaf troj abc",
+    "house_address": "sdfsdf, Ninh Kiều, Cần Thơ",
+    "house_latitude": 10.015034283434408,
+    "house_longitude": 105.76152058729652,
+    "rules": "r65865"
   }
 ]

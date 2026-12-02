@@ -12,7 +12,9 @@ function schoolIdsForListing(item) {
 }
 
 // Public sample posts, separate from the private drafts and matching candidates.
-export const roommateListings = people.map((person, index) => {
+export const roommateListings = people
+  .filter((person) => Boolean(person.roommatePostId))
+  .map((person, index) => {
   const room = rooms[index % rooms.length]
   const specificIds = ['ghep-thu', 'ghep-hieu', 'ghep-khoa', 'ghep-mai']
   const specificTitles = [

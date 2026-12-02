@@ -24,12 +24,9 @@ watch(
 );
 
 function submitHeaderSearch() {
-  const query = route.path === "/" ? { ...route.query } : {};
-  delete query.page;
-  query.search = "1";
   const trimmed = searchState.keyword.trim();
+  const query = { search: "1" };
   if (trimmed) query.q = trimmed;
-  else delete query.q;
   router.push({ path: "/", query });
 }
 function closeAccount(event) {
@@ -352,10 +349,15 @@ function onPostClick() {
 </template>
 
 <style scoped>
+.header-inner:has(.header-search-bar) {
+  gap: 28px;
+}
+
 .header-search-bar {
-  flex: 1 1 240px;
-  max-width: 400px;
+  flex: 1 1 280px;
+  max-width: 440px;
   min-width: 0;
+  margin-inline: auto;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -414,37 +416,39 @@ function onPostClick() {
   white-space: nowrap;
 }
 
-@media (max-width: 900px) {
-  .site-header {
-    height: auto;
-    min-height: 68px;
-    padding-block: 10px;
-  }
-  .header-inner {
-    flex-wrap: wrap;
-    row-gap: 10px;
+@media (max-width: 960px) {
+  .header-inner:has(.header-search-bar) {
+    gap: 12px;
   }
   .header-search-bar {
-    order: 3;
-    flex: 1 1 100%;
-    max-width: 560px;
-    margin-inline: auto;
+    flex: 1 1 0;
+    max-width: 420px;
   }
 }
 
 @media (max-width: 600px) {
-  .site-header {
-    padding-block: 8px;
+  .header-inner:has(.header-search-bar) {
+    gap: 8px;
+  }
+  .header-inner:has(.header-search-bar) .brand {
+    font-size: 0;
+    gap: 0;
   }
   .header-search-bar {
-    max-width: 100%;
-    height: 40px;
-    padding: 3px 3px 3px 12px;
+    height: 38px;
+    padding: 3px 3px 3px 10px;
+    gap: 6px;
+  }
+  .header-search-icon {
+    display: none;
+  }
+  .header-search-bar input {
+    font-size: 13px;
   }
   .button.primary.small.header-search-submit {
-    height: 31px;
-    padding: 0 12px;
-    font-size: 12.5px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
 </style>

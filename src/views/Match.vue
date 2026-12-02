@@ -84,7 +84,7 @@ const allPeople=computed(()=>{
   .filter(post=>post.status==='Còn phòng'&&!seededRoommatePostIds.has(post.id))
   .sort((a,b)=>String(b.postedAt||'').localeCompare(String(a.postedAt||'')))
   .map(toCandidate)
- return [...live,...people]
+ return [...live,...people.filter(p=>Boolean(p.roommatePostId))]
 })
 
 const matchingPeople=computed(()=>allPeople.value.filter(matchesFilters))
