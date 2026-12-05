@@ -13,6 +13,7 @@ import {
   queryFromFilters,
   matchesFilters,
   searchQueryError,
+  filtersValidationError,
 } from "../search-filters";
 import { publicRentals, publicRoommates, publicHouses, matchesKeyword, keywordScore } from "../listings";
 import { rentalStatus } from "../rental-status";
@@ -28,7 +29,8 @@ onMounted(() => {
 const route = useRoute(),
   router = useRouter();
 const keyword = ref(""),
-  filters = ref(emptyFilters());
+  filters = ref(emptyFilters()),
+  filterError = ref("");
 const filterControl = ref(null);
 const featuredTrack = ref(null),
   locationTrack = ref(null);
@@ -243,17 +245,31 @@ function closeFilters() {
   controls.forEach((control) => control?.close?.());
 }
 watch(
+  filters,
+  () => {
+    filterError.value = "";
+  },
+  { deep: true },
+);
+watch(
   () => route.query,
   (query) => {
     mobileLimit.value = mobilePageSize;
     keyword.value = typeof query.q === "string" ? query.q : "";
     filters.value = filtersFromQuery(query);
+    filterError.value = "";
     closeFilters();
   },
   { immediate: true },
 );
 function search() {
   closeFilters();
+  const error = filtersValidationError(filters.value);
+  if (error) {
+    filterError.value = error;
+    return;
+  }
+  filterError.value = "";
   searchState.keyword = "";
   router.push({
     path: "/",
@@ -264,6 +280,7 @@ function reset() {
   keyword.value = "";
   searchState.keyword = "";
   filters.value = emptyFilters();
+  filterError.value = "";
   router.push({ path: "/", query: { search: "1" } });
 }
 function goToPage(page) {
@@ -485,6 +502,7 @@ onUnmounted(() => {
           novalidate
         >
           <SearchFilters ref="filterControl" v-model="filters" />
+          <p v-if="filterError" class="error filter-validation-error" role="alert">{{ filterError }}</p>
         </form>
         <span class="empty-icon"><Icon name="search" :size="32" /></span>
         <h2>Không tìm thấy kết quả phù hợp!</h2>
@@ -506,6 +524,7 @@ onUnmounted(() => {
             novalidate
           >
             <SearchFilters ref="filterControl" v-model="filters" />
+            <p v-if="filterError" class="error filter-validation-error" role="alert">{{ filterError }}</p>
           </form>
           <div class="listing-group-heading">
             <div>
@@ -666,6 +685,11 @@ onUnmounted(() => {
 }
 .home-filter-bar :deep(.hero-search-filters) {
   margin-top: 0;
+}
+.filter-validation-error {
+  margin: 8px 0 0 14px;
+  font-size: 13px;
+  font-weight: 500;
 }
 .home-page {
   overflow-x: clip;

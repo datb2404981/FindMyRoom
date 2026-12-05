@@ -17,7 +17,7 @@ let pointerInside = false
 const selectedSchool = computed(() => schools.find(school => school.id === model.value.school))
 const locationLabel = computed(() => selectedSchool.value?.shortName || model.value.district || 'Tất cả địa điểm')
 const fullLocation = computed(() => selectedSchool.value?.name || model.value.district || '')
-const priceLabel = computed(() => model.value.prices.length === 1 ? priceRanges.find(range => range.id === model.value.prices[0])?.label : 'Tất cả khoảng giá')
+const priceLabel = computed(() => model.value.prices.length === 1 ? (priceRanges.find(range => range.id === model.value.prices[0])?.label || 'Tất cả khoảng giá') : 'Tất cả khoảng giá')
 const amenitiesLabel = computed(() => model.value.amenities.length ? 'Tiện ích' : 'Tất cả tiện ích')
 const locationOptions = computed(() => locationTab.value === 'school'
   ? schools.map(school => ({ value: school.id, label: school.name }))
@@ -123,8 +123,8 @@ defineExpose({ close })
             <span>{{ selectedLocation ? fullLocation : (locationTab === 'school' ? 'Tất cả địa điểm' : 'Tất cả khu vực') }}</span><Icon name="down" :size="18" :class="{ 'is-rotated': locationListOpen }" />
           </button>
           <div v-if="locationListOpen" id="location-choice-list" class="location-options" role="group" :aria-label="locationTab === 'school' ? 'Trường đại học, cao đẳng' : 'Khu vực'">
-            <button type="button" :aria-pressed="!selectedLocation" @click="selectLocation('')"><span>{{ locationTab === 'school' ? 'Tất cả địa điểm' : 'Tất cả khu vực' }}</span><Icon v-if="!selectedLocation" name="check" :size="18" /></button>
-            <button v-for="option in locationOptions" :key="option.value" type="button" :aria-pressed="selectedLocation === option.value" @click="selectLocation(option.value)"><span>{{ option.label }}</span><Icon v-if="selectedLocation === option.value" name="check" :size="18" /></button>
+            <button type="button" data-value="" :aria-pressed="!selectedLocation" @click="selectLocation($event.currentTarget.dataset.value ?? '')"><span>{{ locationTab === 'school' ? 'Tất cả địa điểm' : 'Tất cả khu vực' }}</span><Icon v-if="!selectedLocation" name="check" :size="18" /></button>
+            <button v-for="option in locationOptions" :key="option.value" type="button" :data-value="option.value" :aria-pressed="selectedLocation === option.value" @click="selectLocation($event.currentTarget.dataset.value ?? '')"><span>{{ option.label }}</span><Icon v-if="selectedLocation === option.value" name="check" :size="18" /></button>
           </div>
         </div>
       </section>
@@ -139,7 +139,7 @@ defineExpose({ close })
       <section v-if="active === 'price'" id="home-price-filter" ref="panel" class="filter-popover price-popover" :class="{ 'opens-up': opensUp }" :style="{ maxHeight: popupMaxHeight }" role="dialog" aria-labelledby="home-price-heading">
         <div class="filter-popover-heading"><h3 id="home-price-heading">Khoảng giá</h3><button type="button" class="clear-selection" aria-label="Bỏ chọn" title="Bỏ chọn khoảng giá" :disabled="!model.prices.length" @click="patch({ prices: [] })"><Icon name="reset" :size="22" /></button></div><p class="filter-hint">Giá thuê mỗi tháng · Chọn một khoảng giá</p>
         <div class="filter-checkbox-grid">
-          <label v-for="range in priceRanges" :key="range.id" class="filter-checkbox" :class="{ 'is-checked': model.prices.includes(range.id) }"><input type="radio" name="home-price-range" :value="range.id" :checked="model.prices.includes(range.id)" @change="patch({ prices: [range.id] })"><span>{{ range.label }}</span></label>
+          <label v-for="range in priceRanges" :key="range.id" class="filter-checkbox" :class="{ 'is-checked': model.prices.includes(range.id) }"><input type="radio" name="home-price-range" :value="range.id" :checked="model.prices.includes(range.id)" @change="patch({ prices: [$event.target.value] })"><span>{{ range.label }}</span></label>
         </div>
         <div class="filter-popover-footer selection-footer">
           <button type="button" class="clear-filter" :disabled="!model.prices.length" @click="patch({ prices: [] })">Tất cả khoảng giá</button>
@@ -157,7 +157,7 @@ defineExpose({ close })
       <section v-if="active === 'amenities'" id="home-amenities-filter" ref="panel" class="filter-popover amenities-popover" :class="{ 'opens-up': opensUp }" :style="{ maxHeight: popupMaxHeight }" role="dialog" aria-labelledby="home-amenities-heading">
         <div class="filter-popover-heading"><h3 id="home-amenities-heading">Tiện ích</h3><button type="button" class="clear-selection" aria-label="Bỏ chọn" title="Bỏ chọn tất cả tiện ích" :disabled="!model.amenities.length" @click="patch({ amenities: [] })"><Icon name="reset" :size="22" /></button></div><p class="filter-hint">Chọn các tiện ích bạn cần cho căn phòng</p>
         <div class="filter-checkbox-grid">
-          <label v-for="amenity in amenities" :key="amenity" class="filter-checkbox" :class="{ 'is-checked': model.amenities.includes(amenity) }"><input type="checkbox" :checked="model.amenities.includes(amenity)" @change="toggleChoice('amenities', amenity)"><span>{{ amenity }}</span></label>
+          <label v-for="amenity in amenities" :key="amenity" class="filter-checkbox" :class="{ 'is-checked': model.amenities.includes(amenity) }"><input type="checkbox" :value="amenity" :checked="model.amenities.includes(amenity)" @change="toggleChoice('amenities', $event.target.value)"><span>{{ amenity }}</span></label>
         </div>
         <div class="filter-popover-footer selection-footer">
           <button type="button" class="clear-filter" :disabled="!model.amenities.length" @click="patch({ amenities: [] })">Tất cả tiện ích</button>

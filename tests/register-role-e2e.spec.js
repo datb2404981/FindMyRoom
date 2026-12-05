@@ -206,8 +206,49 @@ test('E2E from registration: Landlord (Chủ Trọ) then Student (Sinh Viên) fu
   await expect(page.getByLabel('Họ và tên', { exact: true })).toHaveValue('Sinh Viên Đã Sửa')
   await expect(page.getByLabel('Ngành học', { exact: true })).toHaveValue('Kỹ thuật phần mềm')
 
-  // 3. Tìm kiếm bằng bộ lọc (chỉ hiện Phòng cho thuê) & Tìm kiếm bằng từ khóa trên header
+  // 3. Tìm kiếm bằng bộ lọc (chỉ hiện Phòng cho thuê) & kiểm tra dữ liệu bộ lọc bị chỉnh sửa HTML (Địa điểm, Khoảng giá, Tiện ích)
   await page.goto('/#/')
+
+  // 3a. Sửa HTML Địa điểm (data-value)
+  await page.locator('.hero-search-filters').getByRole('button', { name: 'Tất cả địa điểm', exact: true }).click()
+  await page.evaluate(() => {
+    const btn = document.querySelector('#location-choice-list button[data-value="ctu"]')
+    btn.dataset.value = 'dia-diem-la'
+  })
+  await page.locator('#location-choice-list').getByRole('button', { name: 'Đại học Cần Thơ', exact: true }).click()
+  await page.locator('.hero-search-filters').getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
+  await expect(page.locator('.filter-validation-error')).toHaveText('Dữ liệu không hợp lệ')
+  await page.locator('.hero-search-filters .filter-trigger').nth(0).click()
+  await page.locator('#location-choice-list').getByRole('button', { name: 'Tất cả địa điểm', exact: true }).click()
+
+  // 3b. Sửa HTML Khoảng giá (radio value)
+  await page.locator('.hero-search-filters').getByRole('button', { name: 'Tất cả khoảng giá', exact: true }).click()
+  await page.evaluate(() => {
+    const radio = document.querySelector('#home-price-filter input[type="radio"]')
+    radio.value = 'gia-khong-hop-le'
+  })
+  await page.locator('#home-price-filter input[type="radio"]').first().check()
+  await page.locator('#home-price-filter').getByRole('button', { name: 'Xong', exact: true }).click()
+  await page.locator('.hero-search-filters').getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
+  await expect(page.locator('.filter-validation-error')).toHaveText('Dữ liệu không hợp lệ')
+  await page.locator('.hero-search-filters .filter-trigger').nth(1).click()
+  await page.locator('#home-price-filter').getByRole('button', { name: 'Tất cả khoảng giá', exact: true }).click()
+  await page.locator('#home-price-filter').getByRole('button', { name: 'Xong', exact: true }).click()
+
+  // 3c. Sửa HTML Tiện ích (checkbox value)
+  await page.locator('.hero-search-filters').getByRole('button', { name: 'Tất cả tiện ích', exact: true }).click()
+  await page.evaluate(() => {
+    const cb = document.querySelector('#home-amenities-filter input[type="checkbox"]')
+    cb.value = 'tien-ich-la'
+  })
+  await page.locator('#home-amenities-filter input[type="checkbox"]').first().check()
+  await page.locator('#home-amenities-filter').getByRole('button', { name: 'Xong', exact: true }).click()
+  await page.locator('.hero-search-filters').getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
+  await expect(page.locator('.filter-validation-error')).toHaveText('Dữ liệu không hợp lệ')
+  await page.locator('.hero-search-filters .filter-trigger').nth(2).click()
+  await page.locator('#home-amenities-filter').getByRole('button', { name: 'Tất cả tiện ích', exact: true }).click()
+  await page.locator('#home-amenities-filter').getByRole('button', { name: 'Xong', exact: true }).click()
+
   await page.locator('.hero-search-filters').getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
   await expect(page).toHaveURL(/search=1/)
   await expect(page.locator('.group-rentals')).toBeVisible()
