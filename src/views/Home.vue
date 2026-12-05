@@ -6,13 +6,14 @@ import Icon from "../components/Icon.vue";
 import RoomCard from "../components/RoomCard.vue";
 import SearchFilters from "../components/SearchFilters.vue";
 import { districts } from "../data";
-import { state } from "../store";
+import { state, searchState } from "../store";
 import {
   emptyFilters,
   filtersFromQuery,
   queryFromFilters,
   matchesFilters,
   searchQueryError,
+  filtersValidationError,
 } from "../search-filters";
 import { publicRentals, publicRoommates, publicHouses, matchesKeyword, keywordScore } from "../listings";
 import { rentalStatus } from "../rental-status";
@@ -28,7 +29,8 @@ onMounted(() => {
 const route = useRoute(),
   router = useRouter();
 const keyword = ref(""),
-  filters = ref(emptyFilters());
+  filters = ref(emptyFilters()),
+  filterError = ref("");
 const filterControl = ref(null);
 const featuredTrack = ref(null),
   locationTrack = ref(null);
@@ -100,13 +102,6 @@ const appliedFilters = computed(() => filtersFromQuery(route.query));
 const appliedKeyword = computed(() =>
   typeof route.query.q === "string" ? route.query.q.trim() : "",
 );
-const hasFilterCriteria = computed(() => {
-  const f = appliedFilters.value;
-  return Boolean(f.school || f.district || f.prices?.length || f.amenities?.length);
-});
-const isKeywordSearch = computed(() =>
-  Boolean(appliedKeyword.value && !hasFilterCriteria.value),
-);
 const rentals = computed(() => {
   const listings = new Map(publicRentals(state.posts).map((room) => [room.id, room]));
   return [...listings.values()].filter((room) => rentalStatus(room) === "Còn phòng");
@@ -114,7 +109,12 @@ const rentals = computed(() => {
 const roommates = computed(() => publicRoommates(state.posts));
 const houses = computed(() => publicHouses(rentals.value));
 const priceOrder = computed(() =>
-  ["asc", "desc"].includes(route.query.sort) ? route.query.sort : "",
+  Object.fromEntries(
+    ['rentals', 'roommates', 'houses'].map((id) => {
+      const order = route.query['sort_' + id] ?? (id === 'rentals' ? route.query.sort : '');
+      return [id, ['asc', 'desc'].includes(order) ? order : 'asc'];
+    }),
+  ),
 );
 const featuredRooms = computed(() => rentals.value.slice(0, 6));
 function scrollTrack(track, direction) {
@@ -153,7 +153,7 @@ const groups = computed(() => {
       },
     ];
   }
-  if (!isKeywordSearch.value) {
+  if (!appliedKeyword.value) {
     return [
       {
         id: "rentals",
@@ -176,8 +176,8 @@ const groups = computed(() => {
     },
     {
       id: "roommates",
-      title: "Phòng ghép trọ",
-      summaryLabel: "phòng ghép trọ",
+      title: "Ghép trọ",
+      summaryLabel: "ghép trọ",
       icon: "users",
       items: matching(roommates.value),
       empty: "Chưa có phòng ghép trọ phù hợp với tìm kiếm này.",
@@ -213,49 +213,74 @@ const pageNumbers = computed(() => {
 });
 const visibleGroups = computed(() =>
   groups.value.map((group) => {
-    const items = priceOrder.value
+    const order = priceOrder.value[group.id];
+    const items = order
       ? [...group.items].sort((a, b) => {
-          const fallback = priceOrder.value === "asc" ? Infinity : -Infinity;
+          const fallback = order === "asc" ? Infinity : -Infinity;
           const pa = a.price == null ? fallback : Number(a.price);
           const pb = b.price == null ? fallback : Number(b.price);
-          return (pa - pb) * (priceOrder.value === "asc" ? 1 : -1);
+          return (pa - pb) * (order === "asc" ? 1 : -1);
         })
       : group.items;
     return {
       ...group,
-      visible: isMobile.value
-        ? items.slice(0, mobileLimit.value)
-        : items.slice((currentPage.value - 1) * pageSize, currentPage.value * pageSize),
+      visible: isSearching.value
+        ? items
+        : isMobile.value
+          ? items.slice(0, mobileLimit.value)
+          : items.slice((currentPage.value - 1) * pageSize, currentPage.value * pageSize),
     };
   }),
 );
-function setPriceOrder(order) {
+function setPriceOrder(groupId, order) {
+  if (priceOrder.value[groupId] === order) return;
   const query = { ...route.query };
   delete query.page;
-  if (priceOrder.value !== order) query.sort = order;
-  else delete query.sort;
+  delete query.sort;
+  query['sort_' + groupId] = order;
   router.push({ path: "/", query });
 }
+function closeFilters() {
+  const controls = Array.isArray(filterControl.value) ? filterControl.value : [filterControl.value];
+  controls.forEach((control) => control?.close?.());
+}
+watch(
+  filters,
+  () => {
+    filterError.value = "";
+  },
+  { deep: true },
+);
 watch(
   () => route.query,
   (query) => {
     mobileLimit.value = mobilePageSize;
     keyword.value = typeof query.q === "string" ? query.q : "";
     filters.value = filtersFromQuery(query);
-    filterControl.value?.close();
+    filterError.value = "";
+    closeFilters();
   },
   { immediate: true },
 );
 function search() {
-  filterControl.value?.close();
+  closeFilters();
+  const error = filtersValidationError(filters.value);
+  if (error) {
+    filterError.value = error;
+    return;
+  }
+  filterError.value = "";
+  searchState.keyword = "";
   router.push({
     path: "/",
-    query: { search: "1", ...queryFromFilters(filters.value, keyword.value) },
+    query: { search: "1", ...queryFromFilters(filters.value) },
   });
 }
 function reset() {
   keyword.value = "";
+  searchState.keyword = "";
   filters.value = emptyFilters();
+  filterError.value = "";
   router.push({ path: "/", query: { search: "1" } });
 }
 function goToPage(page) {
@@ -265,6 +290,91 @@ function goToPage(page) {
   else query.page = String(page);
   router.push({ path: "/", query });
 }
+let dragState = null;
+let inertiaFrame = 0;
+function stopInertia() {
+  if (inertiaFrame) {
+    cancelAnimationFrame(inertiaFrame);
+    inertiaFrame = 0;
+  }
+}
+function onGridDragMove(event) {
+  if (!dragState) return;
+  const now = performance.now();
+  const delta = event.clientX - dragState.startX;
+  if (!dragState.moved && Math.abs(delta) > 4) {
+    dragState.moved = true;
+    dragState.el.classList.add("is-dragging");
+  }
+  if (dragState.moved) {
+    dragState.el.scrollLeft = dragState.scrollLeft - delta;
+    const dt = now - dragState.lastTime;
+    if (dt > 0) {
+      const instantVelocity = (event.clientX - dragState.lastX) / dt;
+      dragState.velocity = dragState.velocity * 0.4 + instantVelocity * 0.6;
+    }
+    dragState.lastX = event.clientX;
+    dragState.lastTime = now;
+  }
+}
+function stopGridDrag() {
+  if (!dragState) return;
+  const { el, moved, velocity, lastTime } = dragState;
+  el.classList.remove("is-dragging");
+  window.removeEventListener("mousemove", onGridDragMove);
+  window.removeEventListener("mouseup", stopGridDrag);
+  if (moved) {
+    el.dataset.justDragged = "1";
+    requestAnimationFrame(() => { delete el.dataset.justDragged; });
+    const recent = performance.now() - lastTime < 80;
+    let v = recent ? Math.max(-3.5, Math.min(3.5, velocity * 1.15)) : 0;
+    if (Math.abs(v) > 0.05) {
+      let prev = performance.now();
+      const step = (now) => {
+        const dt = Math.min(32, now - prev);
+        prev = now;
+        const maxScroll = el.scrollWidth - el.clientWidth;
+        el.scrollLeft = Math.max(0, Math.min(maxScroll, el.scrollLeft - v * dt));
+        v *= Math.pow(0.95, dt / 16);
+        if (Math.abs(v) > 0.02 && el.scrollLeft > 0 && el.scrollLeft < maxScroll) {
+          inertiaFrame = requestAnimationFrame(step);
+        } else {
+          inertiaFrame = 0;
+        }
+      };
+      inertiaFrame = requestAnimationFrame(step);
+    }
+  }
+  dragState = null;
+}
+function startGridDrag(event) {
+  if (!isSearching.value || event.button !== 0) return;
+  stopInertia();
+  const el = event.currentTarget;
+  const now = performance.now();
+  dragState = {
+    el,
+    startX: event.clientX,
+    lastX: event.clientX,
+    lastTime: now,
+    scrollLeft: el.scrollLeft,
+    velocity: 0,
+    moved: false,
+  };
+  window.addEventListener("mousemove", onGridDragMove);
+  window.addEventListener("mouseup", stopGridDrag);
+}
+function preventDragClick(event) {
+  if (event.currentTarget?.dataset?.justDragged) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+onUnmounted(() => {
+  stopInertia();
+  window.removeEventListener("mousemove", onGridDragMove);
+  window.removeEventListener("mouseup", stopGridDrag);
+});
 </script>
 
 <template>
@@ -274,18 +384,6 @@ function goToPage(page) {
       <div class="container hero-content">
         <h1>Tìm phòng trọ ưng ý<br />tại TP Cần Thơ</h1>
         <p>Kết nối an toàn, muôn vàn phòng tốt!</p>
-        <form class="search-box" @submit.prevent="search" novalidate>
-          <div class="search-input">
-            <Icon name="search" /><input
-              v-model="keyword"
-              aria-label="Từ khóa tìm kiếm"
-              placeholder="Bạn muốn tìm trọ ở đâu?"
-              :aria-invalid="!!queryError"
-              :aria-describedby="queryError ? 'home-search-error' : undefined"
-            />
-          </div>
-          <SearchFilters ref="filterControl" v-model="filters" />
-        </form>
       </div>
     </section>
 
@@ -387,18 +485,6 @@ function goToPage(page) {
         <div>
           <h2>{{ isSearching ? "Kết quả tìm kiếm" : "Danh sách phòng trọ" }}</h2>
         </div>
-        <div v-if="isSearching" class="home-listings-actions">
-          <button
-            v-if="isSearching && resultCount && !queryError"
-            type="button"
-            class="clear-filters-button"
-            aria-label="Xóa bộ lọc"
-            title="Xóa bộ lọc"
-            @click="reset"
-          >
-            <Icon name="back" :size="20" />
-          </button>
-        </div>
       </div>
       <div v-if="queryError" class="home-empty-state" role="alert">
         <span class="empty-icon"><Icon name="info" :size="32" /></span>
@@ -409,6 +495,15 @@ function goToPage(page) {
         </button>
       </div>
       <div v-else-if="!resultCount" class="home-empty-state" role="status">
+        <form
+          v-if="!(isSearching && appliedKeyword)"
+          class="home-filter-bar home-filter-bar-empty"
+          @submit.prevent="search"
+          novalidate
+        >
+          <SearchFilters ref="filterControl" v-model="filters" />
+          <p v-if="filterError" class="error filter-validation-error" role="alert">{{ filterError }}</p>
+        </form>
         <span class="empty-icon"><Icon name="search" :size="32" /></span>
         <h2>Không tìm thấy kết quả phù hợp!</h2>
         <p>Thử thay đổi từ khóa, khu vực, khoảng giá hoặc tiện ích nhé.</p>
@@ -422,6 +517,15 @@ function goToPage(page) {
           :class="'group-' + group.id"
           :aria-labelledby="'heading-' + group.id"
         >
+          <form
+            v-if="group.id === 'rentals' && !(isSearching && appliedKeyword)"
+            class="home-filter-bar"
+            @submit.prevent="search"
+            novalidate
+          >
+            <SearchFilters ref="filterControl" v-model="filters" />
+            <p v-if="filterError" class="error filter-validation-error" role="alert">{{ filterError }}</p>
+          </form>
           <div class="listing-group-heading">
             <div>
               <span class="listing-group-icon"
@@ -438,8 +542,8 @@ function goToPage(page) {
                 type="button"
                 aria-label="Giá tăng dần"
                 title="Giá tăng dần"
-                :aria-pressed="priceOrder === 'asc'"
-                @click="setPriceOrder('asc')"
+                :aria-pressed="priceOrder[group.id] === 'asc'"
+                @click="setPriceOrder(group.id, 'asc')"
               >
                 <Coins :size="18" aria-hidden="true" /><ArrowUp
                   :size="15"
@@ -449,8 +553,8 @@ function goToPage(page) {
                 type="button"
                 aria-label="Giá giảm dần"
                 title="Giá giảm dần"
-                :aria-pressed="priceOrder === 'desc'"
-                @click="setPriceOrder('desc')"
+                :aria-pressed="priceOrder[group.id] === 'desc'"
+                @click="setPriceOrder(group.id, 'desc')"
               >
                 <Coins :size="18" aria-hidden="true" /><ArrowDown
                   :size="15"
@@ -459,7 +563,14 @@ function goToPage(page) {
               </button>
             </div>
           </div>
-          <div v-if="group.visible.length" class="home-listing-grid">
+          <div
+            v-if="group.visible.length"
+            class="home-listing-grid"
+            @mousedown="startGridDrag"
+            @wheel="stopInertia"
+            @dragstart.prevent
+            @click.capture="preventDragClick"
+          >
             <RoomCard
               v-for="listing in group.visible"
               :key="listing.id"
@@ -475,7 +586,7 @@ function goToPage(page) {
           </p>
         </section>
         <button
-          v-if="isMobile && mobileLimit < maxGroupCount"
+          v-if="!isSearching && isMobile && mobileLimit < maxGroupCount"
           ref="loadMoreTrigger"
           type="button"
           class="button secondary mobile-load-more"
@@ -483,7 +594,7 @@ function goToPage(page) {
         >
           Xem thêm phòng trọ
         </button>
-        <nav v-if="!isMobile" class="home-pagination" aria-label="Phân trang kết quả">
+        <nav v-if="!isSearching && !isMobile" class="home-pagination" aria-label="Phân trang kết quả">
           <button
             type="button"
             class="page-button"
@@ -521,6 +632,26 @@ function goToPage(page) {
 </template>
 
 <style scoped>
+.home-page {
+  overflow-x: clip;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: 360px;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 252, 245, 0.72) 0%, rgba(255, 252, 245, 0.32) 55%, rgba(255, 252, 245, 0.08) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
 .hero-art {
   opacity: 1;
   filter: none;
@@ -531,16 +662,47 @@ function goToPage(page) {
   text-wrap: balance;
   letter-spacing: -0.03em;
   color: var(--ink);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
 }
 .hero-content > p {
   line-height: 1.5;
   color: #1a221f;
   font-weight: 500;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
 }
-.search-box {
-  box-shadow: 0 12px 32px rgba(19, 20, 20, 0.16);
+.home-filter-bar {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto 22px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(19, 20, 20, 0.05);
+}
+.home-filter-bar-empty {
+  margin-bottom: 12px;
+}
+.home-filter-bar :deep(.hero-search-filters) {
+  margin-top: 0;
+}
+.filter-validation-error {
+  margin: 8px 0 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.home-page {
+  overflow-x: clip;
+}
+@media (max-width: 800px) {
+  .hero {
+    min-height: 260px;
+  }
+  .home-filter-bar {
+    border-radius: 20px;
+    padding: 12px;
+    margin-bottom: 18px;
+  }
 }
 .locations .location-card:focus-visible {
   border-radius: 16px;
@@ -821,6 +983,34 @@ function goToPage(page) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
+.search-listings .home-listing-grid {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: none;
+  padding: 4px;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: thin;
+}
+.search-listings .home-listing-grid.is-dragging {
+  cursor: grabbing;
+}
+.search-listings .home-listing-grid > :deep(.room-card) {
+  flex: 0 0 calc((100% - 60px) / 4);
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .search-listings .home-listing-grid > :deep(.room-card) {
+    flex-basis: calc((100% - 20px) / 2);
+  }
+}
+@media (max-width: 600px) {
+  .search-listings .home-listing-grid > :deep(.room-card) {
+    flex-basis: 85%;
+  }
+}
 .group-empty {
   padding: 35px 15px;
   background: #fffcf6;
@@ -1009,6 +1199,9 @@ function goToPage(page) {
     grid-template-columns: minmax(0, 280px);
     justify-content: center;
     gap: 16px;
+  }
+  .search-listings .home-listing-grid {
+    justify-content: flex-start;
   }
   .mobile-load-more {
     display: flex;

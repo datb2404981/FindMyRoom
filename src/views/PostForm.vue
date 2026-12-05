@@ -1025,7 +1025,7 @@ function locate() {
           v-for="[label, key, items] in [
             ['Tiện ích nội khu', 'amenities', amenities],
             ['Tiện ích ngoại khu', 'nearby', nearby],
-            ['Phong cách sống', 'lifestyles', lifestyles],
+            [rental ? 'Khác' : 'Phong cách sống', 'lifestyles', lifestyles],
           ]"
           :key="key"
           class="post-amenity-group"
@@ -1037,7 +1037,7 @@ function locate() {
             >
           </div>
         </fieldset>
-        <label class="field"
+        <label v-if="!rental" class="field"
           ><span>Thói quen sống / lưu ý khác</span
           ><textarea
             maxlength="255"
@@ -1257,7 +1257,7 @@ function locate() {
             </div>
 
             <div v-if="previewTags.length" class="preview-tags-block">
-              <h4>Tiện ích &amp; phong cách sống</h4>
+              <h4>{{ rental ? 'Tiện ích chỗ ở' : 'Tiện ích &amp; phong cách sống' }}</h4>
               <div class="tags preview-tags">
                 <span v-for="a in previewTags" :key="a">{{ a }}</span>
               </div>

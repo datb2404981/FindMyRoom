@@ -73,3 +73,13 @@ export function searchQueryError(query) {
   if (query.page && (!/^\d+$/.test(query.page) || !Number.isSafeInteger(Number(query.page)) || Number(query.page) < 1)) return 'Số trang kết quả không hợp lệ.'
   return ''
 }
+
+export function filtersValidationError(filters) {
+  if (!filters || typeof filters !== 'object') return 'Dữ liệu không hợp lệ'
+  if (filters.school && !schools.some(school => school.id === filters.school)) return 'Dữ liệu không hợp lệ'
+  if (filters.district && !districts.includes(filters.district)) return 'Dữ liệu không hợp lệ'
+  if (filters.school && filters.district) return 'Dữ liệu không hợp lệ'
+  if (Array.isArray(filters.prices) && filters.prices.some(id => !priceRanges.some(range => range.id === id))) return 'Dữ liệu không hợp lệ'
+  if (Array.isArray(filters.amenities) && filters.amenities.some(value => !amenities.includes(value))) return 'Dữ liệu không hợp lệ'
+  return ''
+}

@@ -140,63 +140,53 @@
     "university_id": "UNI000001"
   },
   {
-    "account_id": "4b562260-a7c1-499e-9e8a-132b80131132",
-    "student_code": "c12c6c49-c2ca-4109-8c7a-d7d64496015a",
-    "major": "Ngôn ngữ Anh",
-    "gender": "Nữ",
-    "date_of_birth": "2006-06-21",
-    "academic_year": null,
-    "student_verified_at": null,
-    "university_id": "UNI000001"
-  },
-  {
-    "account_id": "205a6790-531c-4ae5-9826-e817232e41b4",
-    "student_code": "9e5182a9-36ce-4254-a472-8b14c8216784",
-    "major": "Truyền thông đa phương tiện",
+    "account_id": "c3a8704c-1faa-4c8b-9cd2-508918a7e3aa",
+    "student_code": "6cd28793-fde2-431a-9dd7-cc60bd95c6b7",
+    "major": "",
     "gender": "Nam",
-    "date_of_birth": "2007-10-21",
-    "academic_year": null,
-    "student_verified_at": null,
-    "university_id": "UNI000001"
-  },
-  {
-    "account_id": "2dabb6df-7a05-4020-b54e-b8bac2218278",
-    "student_code": "fb8b630e-b2ea-415f-b31c-ab9841634f84",
-    "major": "Quản trị kinh doanh",
-    "gender": "Nữ",
-    "date_of_birth": "2007-06-21",
+    "date_of_birth": null,
     "academic_year": null,
     "student_verified_at": null,
     "university_id": "UNI000005"
   },
   {
-    "account_id": "74396931-532c-49f0-a3ea-9180d101d51a",
-    "student_code": "a7a00248-de54-4a12-8d7b-cebc2c7b7317",
-    "major": "Y học Cổ truyền",
+    "account_id": "4981d630-2730-4017-9012-bf1700ad9332",
+    "student_code": "612f09ce-df28-4fd4-b35c-12e2b0157f5b",
+    "major": "",
     "gender": "Nam",
-    "date_of_birth": "2007-09-21",
+    "date_of_birth": null,
     "academic_year": null,
     "student_verified_at": null,
-    "university_id": "UNI000002"
+    "university_id": "UNI000004"
   },
   {
-    "account_id": "3f513bfc-fccf-4a39-8e00-07526c63306c",
-    "student_code": "113f9bc8-032b-4e0e-9a4b-0274624f0eb3",
-    "major": "Quản trị kinh doanh",
+    "account_id": "7ff59e6b-82bb-43bc-97a3-0734a64ad9b3",
+    "student_code": "cde128f9-6797-49b4-a3a4-f4ec28028f04",
+    "major": "",
     "gender": "Nam",
-    "date_of_birth": "2006-11-23",
+    "date_of_birth": null,
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000004"
+  },
+  {
+    "account_id": "180b2144-93d1-4ddd-aca6-e79d681bd1eb",
+    "student_code": "ed06e4f7-b03f-49dd-8cc8-9cf655d6feab",
+    "major": "",
+    "gender": "Nam",
+    "date_of_birth": null,
     "academic_year": null,
     "student_verified_at": null,
     "university_id": "UNI000001"
   },
   {
-    "account_id": "81658478-7026-4dd3-a4a0-7af5e95ac20b",
-    "student_code": "1de07e61-9cdd-43de-bab8-d271396a2944",
-    "major": "Y đa khoa",
+    "account_id": "6d08d7e2-d3a4-4c84-b482-84b8f92c3ce7",
+    "student_code": "7330f7f3-93e1-4cb9-b18d-2bae17993347",
+    "major": "",
     "gender": "Nam",
-    "date_of_birth": "2008-01-23",
+    "date_of_birth": null,
     "academic_year": null,
     "student_verified_at": null,
-    "university_id": "UNI000002"
+    "university_id": "UNI000001"
   }
 ]

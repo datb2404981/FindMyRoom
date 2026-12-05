@@ -117,66 +117,30 @@
     "rules": "123"
   },
   {
-    "boarding_house_id": "house-1795174762296",
-    "account_id": "b8ec663c-aaee-4e03-9f69-f2f167b20376",
-    "house_name": "Nhà trọ Kiều Hạnh",
-    "house_address": "Phường Phước Thới, Quận Ô Môn, Cần Thơ, Ô Môn, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": "Giữ trật tự, không mở nhạc lớn, hát karaoke hoặc gây ồn ào ảnh hưởng đến các phòng xung quanh, đặc biệt trong khung giờ nghỉ ngơi (12:00 – 13:30 và sau 22:00)."
-  },
-  {
-    "boarding_house_id": "house-1795175244042",
-    "account_id": "b8ec663c-aaee-4e03-9f69-f2f167b20376",
-    "house_name": "Nhà trọ An Khang",
-    "house_address": "Hẻm 740, Đường 30/4, Phường Tân An, Quận Ninh Kiều, Cần Thơ, Ninh Kiều, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": "Không tự ý khoan đục tường, đóng đinh, dán decal làm hư hỏng sơn tường và các trang thiết bị có sẵn. Nếu làm hư hỏng tài sản chung hoặc nội thất trong phòng, người thuê phải chịu trách nhiệm sửa chữa hoặc bồi thường theo giá trị thực tế"
-  },
-  {
-    "boarding_house_id": "house-1795175904092",
-    "account_id": "b8ec663c-aaee-4e03-9f69-f2f167b20376",
-    "house_name": "Nhà trọ Kiều Hạnh - Hạnh Nguyên Phát Residence",
-    "house_address": "109 , Đường Trần Hoàng Na, Phường Hưng Lợi, Quận Ninh Kiều, Cần Thơ, Ninh Kiều, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": "Bỏ rác đúng nơi quy định, buộc kín miệng túi rác trước khi mang ra khu vực tập kết. Không xả rác, đổ thức ăn thừa, dầu mỡ hoặc vật cứng xuống bồn rửa và cống thoát nước."
-  },
-  {
-    "boarding_house_id": "house-1795176614028",
-    "account_id": "84bf17fe-432b-4d6c-abf4-d7e053cd8e80",
-    "house_name": "Nhà trọ sinh viên Giao Giao",
-    "house_address": "77/30T, Đường 30/4, Phường Hưng Lợi, Quận Ninh Kiều, Cần Thơ, Ninh Kiều, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": "Không tự ý khoan đục tường, đóng đinh, dán decal làm hư hỏng sơn tường và các trang thiết bị có sẵn. Nếu làm hư hỏng tài sản chung hoặc nội thất trong phòng, người thuê phải chịu trách nhiệm sửa chữa hoặc bồi thường theo giá trị thực tế."
-  },
-  {
-    "boarding_house_id": "house-1795189384160",
-    "account_id": "84bf17fe-432b-4d6c-abf4-d7e053cd8e80",
-    "house_name": "Minihouse Green",
-    "house_address": "Khu đô thị mới Hưng Phú - Cần Thơ, Đường Quang Trung, Phường Hưng Phú, Cần Thơ, Hưng Phú, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": "Tự bảo quản tài sản cá nhân có giá trị (xe máy, laptop, điện thoại, tiền bạc...). Khóa cổ, khóa càng xe cẩn thận khi để tại khu vực nhà xe."
-  },
-  {
-    "boarding_house_id": "house-1795305399373",
-    "account_id": "977ae7a0-c864-4b84-9ff1-3345b94192ed",
-    "house_name": "Nhà trọ Tây Đô",
-    "house_address": "365B Đường Phạm Hùng, Phường Ba Láng, Quận Cái Răng, Cần Thơ, Cái Răng, Cần Thơ",
+    "boarding_house_id": "house-1796126572698",
+    "account_id": "demo-landlord",
+    "house_name": "12312",
+    "house_address": "534345, Ninh Kiều, Cần Thơ",
     "house_latitude": null,
     "house_longitude": null,
     "rules": "Giờ giấc tự do, giữ gìn vệ sinh chung."
   },
   {
-    "boarding_house_id": "house-1795307123782",
-    "account_id": "977ae7a0-c864-4b84-9ff1-3345b94192ed",
-    "house_name": "Nhà trọ Tây Đô 2",
-    "house_address": "66 Cặp Sông Cái Bé, Phường Thường Thạnh, Quận Cái Răng, Cần Thơ, Cái Răng, Cần Thơ",
+    "boarding_house_id": "house-1796127502301",
+    "account_id": "demo-landlord",
+    "house_name": "342424",
+    "house_address": "234, Ninh Kiều, Cần Thơ",
     "house_latitude": null,
     "house_longitude": null,
-    "rules": "Giờ giấc tự do, giữ gìn vệ sinh chung."
+    "rules": ""
+  },
+  {
+    "boarding_house_id": "house-1796129034969",
+    "account_id": "55b93e37-e1da-46d6-9515-0ba906331859",
+    "house_name": "Nhaf troj abc",
+    "house_address": "sdfsdf, Ninh Kiều, Cần Thơ",
+    "house_latitude": 10.015034283434408,
+    "house_longitude": 105.76152058729652,
+    "rules": "r65865"
   }
 ]

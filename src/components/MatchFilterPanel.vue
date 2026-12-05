@@ -3,14 +3,13 @@ import { computed, ref } from 'vue'
 import Icon from './Icon.vue'
 
 import AppDropdown from './AppDropdown.vue'
-import { amenities, nearby, districts, money } from '../data'
+import { amenities, nearby, districts } from '../data'
 
 import { schools } from '../search-filters'
 
 const model = defineModel({ required: true })
 const emit = defineEmits(['start', 'reset'])
-const locationOpen = ref(false), locationButton = ref(null), activeHandle = ref('max')
-const lowerLimit = 500_000, upperLimit = 5_000_000, step = 100_000
+const locationOpen = ref(false), locationButton = ref(null)
 const lifestyleOptions = [
   'Giờ giấc tự do',
   'Yên tĩnh',
@@ -26,8 +25,6 @@ const selectedSchool = computed(() => schools.find(school => school.id === model
 const locationLabel = computed(() => model.value.locationMode === 'place' ? selectedSchool.value?.name || 'Tất cả trường học' : model.value.district || 'Tất cả khu vực')
 const locationOptions = computed(() => model.value.locationMode === 'place' ? schools.map(school => ({ value: school.id, label: school.name })) : districts.map(district => ({ value: district, label: district })))
 const selectedLocation = computed(() => model.value.locationMode === 'place' ? model.value.school : model.value.district)
-const fromPercent = computed(() => (model.value.budgetMin - lowerLimit) / (upperLimit - lowerLimit) * 100)
-const toPercent = computed(() => (model.value.budgetMax - lowerLimit) / (upperLimit - lowerLimit) * 100)
 function patch(value) { model.value = { ...model.value, ...value } }
 function changeMode(mode) {
   if (model.value.locationMode === mode) return
@@ -42,15 +39,6 @@ function chooseLocation(value) {
 function toggle(key, value) {
   const current = model.value[key] || []
   patch({ [key]: current.includes(value) ? current.filter(item => item !== value) : [...current, value] })
-}
-function updateMinimum(value) { patch({ budgetMin: Math.max(lowerLimit, Math.min(Number(value), model.value.budgetMax - step)) }) }
-function updateMaximum(value) { patch({ budgetMax: Math.min(upperLimit, Math.max(Number(value), model.value.budgetMin + step)) }) }
-function chooseBudget(event) {
-  const rect = event.currentTarget.getBoundingClientRect()
-  const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
-  const value = Math.round((lowerLimit + ratio * (upperLimit - lowerLimit)) / step) * step
-  if (Math.abs(value - model.value.budgetMin) < Math.abs(value - model.value.budgetMax)) updateMinimum(value)
-  else updateMaximum(value)
 }
 function reset() { locationOpen.value = false; emit('reset') }
 </script>
@@ -79,17 +67,6 @@ function reset() { locationOpen.value = false; emit('reset') }
         </div>
         <label for="match-gender" class="match-field-label gender-label">Bạn muốn ở cùng</label>
         <AppDropdown id="match-gender" :model-value="model.gender" label="Bạn muốn ở cùng" :options="[{ value: '', label: 'Không giới hạn' }, { value: 'Nam', label: 'Bạn nam' }, { value: 'Nữ', label: 'Bạn nữ' }]" @update:model-value="patch({ gender: $event })" />
-      </section>
-
-      <section class="match-budget-group" aria-labelledby="match-budget-heading">
-        <div class="match-section-heading"><h3 id="match-budget-heading"><Icon name="wallet" :size="18" />Ngân sách mỗi người</h3><span class="match-unit">/ tháng</span></div>
-        <div class="budget-values"><div><span>Từ</span><strong>{{ money(model.budgetMin) }}</strong></div><span class="budget-separator">—</span><div><span>Đến</span><strong>{{ money(model.budgetMax) }}</strong></div></div>
-        <div class="budget-sliders" @pointerdown="chooseBudget">
-          <div class="budget-track"></div><div class="budget-selection" :style="{ left: fromPercent + '%', right: (100 - toPercent) + '%' }"></div>
-          <input type="range" :min="lowerLimit" :max="upperLimit" :step="step" :value="model.budgetMin" aria-label="Giá tối thiểu mỗi người" :aria-valuetext="money(model.budgetMin)" :style="{ zIndex: activeHandle === 'min' ? 3 : 2 }" @pointerdown.stop="activeHandle = 'min'" @focus="activeHandle = 'min'" @input="updateMinimum($event.target.value)">
-          <input type="range" :min="lowerLimit" :max="upperLimit" :step="step" :value="model.budgetMax" aria-label="Giá tối đa mỗi người" :aria-valuetext="money(model.budgetMax)" :style="{ zIndex: activeHandle === 'max' ? 3 : 2 }" @pointerdown.stop="activeHandle = 'max'" @focus="activeHandle = 'max'" @input="updateMaximum($event.target.value)">
-        </div>
-        <div class="budget-limits"><span>500 nghìn</span><span>5 triệu</span></div>
       </section>
 
       <section class="match-choice-group" aria-label="Tiện ích">
@@ -125,7 +102,6 @@ function reset() { locationOpen.value = false; emit('reset') }
 .match-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
 .match-section-heading h3{display:flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;font-weight:600;letter-spacing:0;line-height:1.4}
 .match-section-heading h3 svg{color:#4c6967}
-.match-unit{font-size:10px;color:#617071;white-space:nowrap}
 .match-location-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #dddfd3;border-radius:12px;background:#f5f3eb;margin-bottom:16px}
 .match-location-tabs button{min-height:42px;padding:7px 3px;border-radius:9px;font-size:12px;font-weight:500;transition:background .18s,box-shadow .18s}
 .match-location-tabs button[aria-pressed=true]{background:#fff;border:1px solid #dedfd5;box-shadow:0 2px 5px #13141409;font-weight:600;color:#273f3e}
@@ -142,23 +118,6 @@ function reset() { locationOpen.value = false; emit('reset') }
 .match-select-wrapper{position:relative}
 .match-select-wrapper select{appearance:none;-webkit-appearance:none;background-image:none;border:1px solid #d8dcd3;border-radius:12px;padding:12px 38px 12px 13px;min-height:48px;font-size:13px}
 .match-select-wrapper>svg{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:#526b69}
-.match-budget-group{padding-top:20px;border-top:1px solid #e8e6dd}
-.budget-values{display:flex;align-items:center;gap:10px}
-.budget-values>div{flex:1;display:grid;gap:3px;background:#faf8f0;border:1px solid #e8e3d3;border-radius:11px;padding:10px 12px}
-.budget-values>div>span{font-size:10px;color:#617071}
-.budget-values strong{font-size:15px;white-space:nowrap;font-weight:600}
-.budget-separator{color:#8d968f}
-.budget-sliders{height:44px;position:relative;margin:13px 10px 0;cursor:pointer}
-.budget-track,.budget-selection{position:absolute;top:20px;height:4px;border-radius:999px;left:0;right:0;background:#e3e5db}
-.budget-selection{background:#d5ad4c}
-.budget-sliders input[type=range]{position:absolute;inset:0;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;padding:0;background:transparent;border:0;pointer-events:none;outline:none;box-shadow:none}
-.budget-sliders input[type=range]::-webkit-slider-runnable-track{height:4px;background:transparent}
-.budget-sliders input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:21px;height:21px;border:2px solid #365f62;border-radius:50%;background:#fff;box-shadow:0 2px 5px #13141415;margin-top:-8px;pointer-events:auto;cursor:grab}
-.budget-sliders input[type=range]::-moz-range-track{height:4px;background:transparent}
-.budget-sliders input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2px solid #365f62;border-radius:50%;background:white;pointer-events:auto;cursor:grab}
-.budget-sliders input:focus-visible::-webkit-slider-thumb{outline:3px solid #8fc8cf;outline-offset:3px}
-.budget-sliders input:focus-visible::-moz-range-thumb{outline:3px solid #8fc8cf;outline-offset:3px}
-.budget-limits{display:flex;justify-content:space-between;font-size:10px;color:#718077}
 .match-choice-group{padding:16px 12px 12px;border:1px solid #e5e3d8;border-radius:16px;background:#fcfbf6}
 .match-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .match-choice{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 7px;border:1px solid transparent;border-radius:9px;font-size:13px;line-height:1.5;cursor:pointer;transition:background .18s,border-color .18s}
@@ -168,7 +127,7 @@ function reset() { locationOpen.value = false; emit('reset') }
 .match-filter-footer{padding:0 24px 22px}
 .match-filter-footer .match-start{min-height:48px;font-size:13px;gap:12px;margin-top:0}
 button:focus-visible,a:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid #365f62;outline-offset:3px}
-@media(min-width:601px) and (max-width:800px){.match-filter-body{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.match-budget-group{border-top:0;padding-top:0}.desktop-break{display:none}}
-@media(max-width:600px){.match-filter-header{padding:20px}.match-filter-header h2{font-size:25px}.match-filter-header p{font-size:16px}.match-filter-body{padding:20px;gap:20px}.match-filter-kicker>span{font-size:10px}.match-reset{width:44px;height:44px}.desktop-break{display:none}.match-section-heading h3{font-size:16px}.match-location-tabs button{font-size:14px;min-height:44px}.match-location-select,.match-select-wrapper select{font-size:16px}.match-location-options button{font-size:16px}.match-field-label{font-size:14px}.match-choice-group{padding:14px 10px 10px}.match-choice{font-size:16px;min-height:48px;padding:8px 4px;gap:7px}.match-choice input{width:18px;height:18px}.budget-values strong{font-size:16px}.match-filter-footer{padding:0 20px 20px}.match-filter-footer .match-start{font-size:15px}}
+@media(min-width:601px) and (max-width:800px){.match-filter-body{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.desktop-break{display:none}}
+@media(max-width:600px){.match-filter-header{padding:20px}.match-filter-header h2{font-size:25px}.match-filter-header p{font-size:16px}.match-filter-body{padding:20px;gap:20px}.match-filter-kicker>span{font-size:10px}.match-reset{width:44px;height:44px}.desktop-break{display:none}.match-section-heading h3{font-size:16px}.match-location-tabs button{font-size:14px;min-height:44px}.match-location-select,.match-select-wrapper select{font-size:16px}.match-location-options button{font-size:16px}.match-field-label{font-size:14px}.match-choice-group{padding:14px 10px 10px}.match-choice{font-size:16px;min-height:48px;padding:8px 4px;gap:7px}.match-choice input{width:18px;height:18px}.match-filter-footer{padding:0 20px 20px}.match-filter-footer .match-start{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.match-location-tabs button,.match-location-select>svg,.match-choice{transition:none}}
 </style>
