@@ -292,5 +292,19 @@
     "is_active": true,
     "provider": "local",
     "created_at": "2026-12-02T01:53:14.370Z"
+  },
+  {
+    "account_id": "1cbcc636-46ba-4e6e-bd2b-018a13b961d3",
+    "full_name": "Lam Thi Anh Thu B2405012",
+    "email": "thub2405011@student.ctu.edu.vn",
+    "password": "scrypt:4ba7375ac5e0ac4a2e4b477416047741:2c2bad4726b07a5864dfca7b18895f40182c75ddf4aa1a01fe493cfb639c93c340ecc287db11b567552e358edc4f956332fe26603d85da8a4296e652403a3075",
+    "phone": "0985818765",
+    "avatar_url": null,
+    "role": "landlord",
+    "zalo_phone": "0985818765",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-06T09:48:45.831Z"
   }
 ]

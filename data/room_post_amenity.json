@@ -470,25 +470,5 @@
   {
     "room_post_id": "RP00000015",
     "amenity_id": "AM00000020"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "AM00000014"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "e03bd9e1-0184-4b9b-b3a5-0731976627e5"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "AM00000018"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "d1b34cfe-dfd5-4830-a060-51f0ba13e216"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "AM00000023"
   }
 ]

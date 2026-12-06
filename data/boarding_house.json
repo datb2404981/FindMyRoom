@@ -142,5 +142,14 @@
     "house_latitude": 10.015034283434408,
     "house_longitude": 105.76152058729652,
     "rules": "r65865"
+  },
+  {
+    "boarding_house_id": "house-1796550589844",
+    "account_id": "1cbcc636-46ba-4e6e-bd2b-018a13b961d3",
+    "house_name": "Nhà trọ Hải Đăng",
+    "house_address": "Đường Lê Chân, Tân An, Cần Thơ",
+    "house_latitude": null,
+    "house_longitude": null,
+    "rules": "Không ồn ào"
   }
 ]

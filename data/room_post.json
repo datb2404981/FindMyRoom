@@ -253,5 +253,22 @@
     "curfew": null,
     "status": "Còn phòng",
     "posted_at": "2026-11-16T14:00:00+07:00"
+  },
+  {
+    "room_post_id": "post-1796550656828",
+    "boarding_house_id": "house-1796550589844",
+    "room_post_title": "Phòng trọ có gác",
+    "room_post_area": 25,
+    "room_post_price": 1800000,
+    "deposit": 0,
+    "room_post_water_price": 15000,
+    "room_post_electronic_price": 4000,
+    "room_post_internet_price": 100000,
+    "room_post_other_service_fee": "",
+    "max_occupants": 2,
+    "room_post_description": "",
+    "curfew": "",
+    "status": "Còn phòng",
+    "posted_at": "2026-12-06T09:50:56.891Z"
   }
 ]
