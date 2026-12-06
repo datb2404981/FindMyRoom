@@ -99,16 +99,7 @@
     "student_verified_at": "2026-10-10T14:30:45+07:00",
     "university_id": "UNI000003"
   },
-  {
-    "account_id": "demo-student",
-    "student_code": "40153d8a-1e4b-48e0-b742-a0e6c37ded07",
-    "major": "123123",
-    "gender": "Nam",
-    "date_of_birth": "2026-11-08",
-    "academic_year": null,
-    "student_verified_at": null,
-    "university_id": "UNI000001"
-  },
+
   {
     "account_id": "c4ca610a-7fa3-44df-bb3e-2471ae56772f",
     "student_code": "d1a3b6eb-f9d3-4e64-b47d-0c8f84f5a231",
