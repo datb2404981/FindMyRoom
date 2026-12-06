@@ -292,5 +292,19 @@
     "is_active": true,
     "provider": "local",
     "created_at": "2026-12-02T01:53:14.370Z"
+  },
+  {
+    "account_id": "346ffd59-6a1f-4619-b4a4-c0c5aedca635",
+    "full_name": "Khoa Chủ trọ",
+    "email": "chutro123123@example.com",
+    "password": "scrypt:4647f97adbf49d46c4b3834649795d27:92b19bb215415e6643f1fd98eaebe1a151c5d169f827accb51c39e0fa03fed68af0d26d4e80951b3450c67027aaa7e18f2cc83d9ed6a988647acd06be6b0de67",
+    "phone": "0931312313",
+    "avatar_url": null,
+    "role": "landlord",
+    "zalo_phone": "0931312313",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-06T09:13:39.590Z"
   }
 ]

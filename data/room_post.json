@@ -253,5 +253,22 @@
     "curfew": null,
     "status": "Còn phòng",
     "posted_at": "2026-11-16T14:00:00+07:00"
+  },
+  {
+    "room_post_id": "post-1796548692551",
+    "boarding_house_id": "house-1796548568060",
+    "room_post_title": "Phòng trọ Hoàng Thịnh có gác",
+    "room_post_area": 50,
+    "room_post_price": 2000000,
+    "deposit": 1000000,
+    "room_post_water_price": 18000,
+    "room_post_electronic_price": 100000,
+    "room_post_internet_price": 150000,
+    "room_post_other_service_fee": "",
+    "max_occupants": 2,
+    "room_post_description": "",
+    "curfew": "",
+    "status": "Còn phòng",
+    "posted_at": "2026-12-06T09:18:12.656Z"
   }
 ]

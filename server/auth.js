@@ -100,7 +100,7 @@ export function createAuthMiddleware({
   const rentalOwner = (post, houses) => houses.find(house => house.id === post.houseId)?.ownerId
   const readRentals = async () => {
     const houses = await readHouses()
-    return (await rentalsData.read()).map(post => ({ ...post, ownerId: rentalOwner(post, houses), count: post.status === '\u0048\u1ebft ph\u00f2ng' ? 0 : 1 }))
+    return (await rentalsData.read()).map(post => ({ ...post, ownerId: rentalOwner(post, houses), count: post.count ?? (post.status === '\u0048\u1ebft ph\u00f2ng' ? 0 : 1) }))
   }
   const updateRentals = async change => {
     const houses = await readHouses()

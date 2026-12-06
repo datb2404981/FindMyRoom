@@ -142,5 +142,23 @@
     "house_latitude": 10.015034283434408,
     "house_longitude": 105.76152058729652,
     "rules": "r65865"
+  },
+  {
+    "boarding_house_id": "house-1796548568060",
+    "account_id": "346ffd59-6a1f-4619-b4a4-c0c5aedca635",
+    "house_name": "Nhà trọ Hoàng Thịnh",
+    "house_address": "đường 3/2, Ninh Kiều, Cần Thơ",
+    "house_latitude": null,
+    "house_longitude": null,
+    "rules": "không làm ồn sau 23h"
+  },
+  {
+    "boarding_house_id": "house-1796548795260",
+    "account_id": "346ffd59-6a1f-4619-b4a4-c0c5aedca635",
+    "house_name": "Nhà trọ Minh Châu",
+    "house_address": "Đường Nguyễn Văn Cừ, Ninh Kiều, Cần Thơ",
+    "house_latitude": null,
+    "house_longitude": null,
+    "rules": "không làm ồn sau 23h đêm"
   }
 ]
