@@ -5,7 +5,9 @@ import Icon from './Icon.vue'
 import AppDropdown from './AppDropdown.vue'
 import { amenities, nearby, districts } from '../data'
 
-import { schools } from '../search-filters'
+import { priceRanges, schools } from '../search-filters'
+
+const priceOptions = [{ value: '', label: 'Tất cả mức giá' }, ...priceRanges.map(r => ({ value: r.id, label: r.label }))]
 
 const model = defineModel({ required: true })
 const emit = defineEmits(['start', 'reset'])
@@ -65,6 +67,8 @@ function reset() { locationOpen.value = false; emit('reset') }
           <button type="button" :aria-pressed="!selectedLocation" @click="chooseLocation('')"><span>{{ model.locationMode === 'place' ? 'Tất cả trường học' : 'Tất cả khu vực' }}</span><Icon v-if="!selectedLocation" name="check" :size="17" /></button>
           <button v-for="option in locationOptions" :key="option.value" type="button" :aria-pressed="selectedLocation === option.value" @click="chooseLocation(option.value)"><span>{{ option.label }}</span><Icon v-if="selectedLocation === option.value" name="check" :size="17" /></button>
         </div>
+        <label for="match-price" class="match-field-label gender-label">Mức giá</label>
+        <AppDropdown id="match-price" :model-value="model.price || ''" label="Mức giá" :options="priceOptions" @update:model-value="patch({ price: $event })" />
         <label for="match-gender" class="match-field-label gender-label">Bạn muốn ở cùng</label>
         <AppDropdown id="match-gender" :model-value="model.gender" label="Bạn muốn ở cùng" :options="[{ value: '', label: 'Không giới hạn' }, { value: 'Nam', label: 'Bạn nam' }, { value: 'Nữ', label: 'Bạn nữ' }]" @update:model-value="patch({ gender: $event })" />
       </section>
