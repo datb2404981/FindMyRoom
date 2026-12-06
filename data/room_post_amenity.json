@@ -470,5 +470,17 @@
   {
     "room_post_id": "RP00000015",
     "amenity_id": "AM00000020"
+  },
+  {
+    "room_post_id": "post-1796548692551",
+    "amenity_id": "AM00000008"
+  },
+  {
+    "room_post_id": "post-1796548692551",
+    "amenity_id": "AM00000016"
+  },
+  {
+    "room_post_id": "post-1796548692551",
+    "amenity_id": "d1b34cfe-dfd5-4830-a060-51f0ba13e216"
   }
 ]

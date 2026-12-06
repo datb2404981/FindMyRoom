@@ -820,13 +820,14 @@ function locate() {
               ><span>Tỉnh / Thành phố</span><input v-model="draft.city" readonly /></label
             ><div class="field"
               ><span>Phường / Xã <b class="required">*</b></span
-              ><AppDropdown v-model="draft.ward" label="Phường / Xã" :invalid="!!errors.ward" :options="wardOptions" /><small class="error">{{ errors.ward }}</small></div
+              ><AppDropdown v-model="draft.ward" label="Phường / Xã" :invalid="!!errors.ward" :options="wardOptions" :disabled="state.user.role === 'landlord' || !!selectedHouse" /><small class="error">{{ errors.ward }}</small></div
             ><label class="field"
               ><span>Tên đường / số nhà <b class="required">*</b></span
               ><input maxlength="255"
                 v-model="draft.street"
                 placeholder="Ví dụ: 123 đường 3/2"
                 :aria-invalid="!!errors.street"
+                :disabled="state.user.role === 'landlord' || !!selectedHouse"
               /><small class="error">{{ errors.street }}</small></label
             ><div class="field house-autocomplete-field" ref="houseDropdownRef">
               <label for="post-house-input" class="field-label">
