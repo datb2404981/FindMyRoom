@@ -490,5 +490,13 @@
   {
     "room_post_id": "post-1796129166363",
     "amenity_id": "AM00000023"
+  },
+  {
+    "room_post_id": "post-1794734711146",
+    "amenity_id": "AM00000018"
+  },
+  {
+    "room_post_id": "post-1794734742906",
+    "amenity_id": "AM00000002"
   }
 ]

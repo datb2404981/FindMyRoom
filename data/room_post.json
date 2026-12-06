@@ -253,5 +253,39 @@
     "curfew": null,
     "status": "Còn phòng",
     "posted_at": "2026-11-16T14:00:00+07:00"
+  },
+  {
+    "room_post_id": "post-1794734711146",
+    "boarding_house_id": "house-1794734685433",
+    "room_post_title": "123123131",
+    "room_post_area": 1,
+    "room_post_price": 123123000,
+    "deposit": 123123000,
+    "room_post_water_price": 12312000,
+    "room_post_electronic_price": 3123213000,
+    "room_post_internet_price": 123000,
+    "room_post_other_service_fee": "213",
+    "max_occupants": 1,
+    "room_post_description": "123",
+    "curfew": "20:26",
+    "status": "Còn phòng",
+    "posted_at": "2026-11-15T09:25:11.169Z"
+  },
+  {
+    "room_post_id": "post-1794734742906",
+    "boarding_house_id": "house-1794734685433",
+    "room_post_title": "fasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasfafasfasf",
+    "room_post_area": 123,
+    "room_post_price": 12312000,
+    "deposit": 3123000,
+    "room_post_water_price": 12312000,
+    "room_post_electronic_price": 123123000,
+    "room_post_internet_price": 123123000,
+    "room_post_other_service_fee": "123123",
+    "max_occupants": 1,
+    "room_post_description": "",
+    "curfew": "16:27",
+    "status": "Còn phòng",
+    "posted_at": "2026-11-15T09:25:42.927Z"
   }
 ]
