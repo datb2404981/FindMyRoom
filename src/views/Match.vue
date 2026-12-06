@@ -356,7 +356,10 @@ function resetToStart(){
 }
 
 function restart(){
- resetToStart()
+ history.value=[]
+ state.passed=[]
+ restoredId.value=null
+ notice.value=''
 }
 
 async function begin(){
