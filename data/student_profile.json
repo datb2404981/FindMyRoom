@@ -188,5 +188,15 @@
     "academic_year": null,
     "student_verified_at": null,
     "university_id": "UNI000001"
+  },
+  {
+    "account_id": "6166c1b2-eb7a-41af-8eee-7b88f4535b6d",
+    "student_code": "d493bb04-8693-4e63-bcfc-9b85c0f2ffd6",
+    "major": "",
+    "gender": "Nam",
+    "date_of_birth": null,
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
   }
 ]

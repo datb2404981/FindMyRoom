@@ -254,7 +254,7 @@ export const people = rawStudents.map((s, i) => {
 
   let id = i === 0 ? 'thu' : (i === 1 ? 'hieu' : (i === 2 ? 'khoa' : s.student_code.toLowerCase()))
   let name = i === 0 ? 'Lam Thư' : (i === 1 ? 'Hoàng Hiếu' : (i === 2 ? 'Minh Khoa' : acc.full_name || 'Sinh viên'))
-  let district = i === 2 ? 'Cái Răng' : (roomDistricts[i] || 'Ninh Kiều')
+  let district = extractDistrict(roommatePost.current_address) || (i === 2 ? 'Cái Răng' : (roomDistricts[i] || 'Ninh Kiều'))
   let title = roommatePost.title || specificTitles[i] || `Tìm bạn ở ghép tại ${district} (${name})`
   let image = roomImages[i % roomImages.length]
   let gender = s.gender || 'Nữ'
