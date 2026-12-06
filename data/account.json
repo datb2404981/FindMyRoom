@@ -306,5 +306,19 @@
     "is_active": true,
     "provider": "local",
     "created_at": "2026-12-06T09:13:39.590Z"
+  },
+  {
+    "account_id": "6166c1b2-eb7a-41af-8eee-7b88f4535b6d",
+    "full_name": "Nguyễn Phúc Minh Khoa",
+    "email": "minhkhoa112233@gmail.com",
+    "password": "scrypt:91f753ddd09879fab4e7876718213d34:0d1e2dcbb962176a77ff12db865325b0a3bc339b3deedd5388961f7e88aa3e61036f494bce1d7b11fe5e140e9df6b29c657ba2d911b0fe23d95475e5238d931e",
+    "phone": "0987654321",
+    "avatar_url": null,
+    "role": "student",
+    "zalo_phone": "0987654321",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-06T09:53:23.446Z"
   }
 ]
