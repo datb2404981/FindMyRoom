@@ -77,6 +77,15 @@ const form = reactive({
 })
 
 const houseStep = ref(1)
+const activeHouseHint = ref('')
+const houseFieldHints = {
+  name: 'Nhập tên nhà trọ, tối đa 255 ký tự.',
+  desc: 'Mô tả nhà trọ, tối đa 255 ký tự.',
+  rules: 'Nêu nội quy chung, tối đa 255 ký tự.',
+  street: 'Nhập số nhà và tên đường.',
+}
+function showHouseHint(key) { activeHouseHint.value = key }
+function hideHouseHint(event, key) { if (!event.currentTarget.contains(event.relatedTarget) && activeHouseHint.value === key) activeHouseHint.value = '' }
 const houseSaving = ref(false), houseSaveError = ref('')
 const houseTabs = [
   { step: 1, label: 'Thông tin chung', icon: 'info' },
@@ -720,19 +729,20 @@ async function remove() {
               <h2>Thông tin chung</h2>
               <div class="form-fields-vertical">
                 <div class="field-block">
-                  <label class="field">
+                  <label class="field" @focusin="showHouseHint('name')" @focusout="hideHouseHint($event, 'name')">
                     <span>Tên nhà trọ <b class="required">*</b></span>
                     <input
                       v-model="form.name"
                       placeholder="Ví dụ: Nhà trọ Minh An"
                       :aria-invalid="!!errors.name"
                     />
+                    <small v-if="activeHouseHint === 'name' && !errors.name" class="field-input-hint">Lưu ý: {{ houseFieldHints.name }}</small>
                   </label>
                   <small class="error" v-if="errors.name">{{ errors.name }}</small>
                 </div>
 
                 <div class="field-block">
-                  <label class="field">
+                  <label class="field" @focusin="showHouseHint('desc')" @focusout="hideHouseHint($event, 'desc')">
                     <span>Mô tả <b class="required">*</b></span>
                     <textarea
                       v-model="form.desc"
@@ -740,12 +750,13 @@ async function remove() {
                       placeholder="Mô tả về không gian, an ninh, tiện nghi…"
                       :aria-invalid="!!errors.desc"
                     ></textarea>
+                    <small v-if="activeHouseHint === 'desc' && !errors.desc" class="field-input-hint">Lưu ý: {{ houseFieldHints.desc }}</small>
                   </label>
                   <small class="error" v-if="errors.desc">{{ errors.desc }}</small>
                 </div>
 
                 <div class="field-block">
-                  <label class="field">
+                  <label class="field" @focusin="showHouseHint('rules')" @focusout="hideHouseHint($event, 'rules')">
                     <span>Nội quy chung <b class="required">*</b></span>
                     <textarea
                       v-model="form.rules"
@@ -753,6 +764,7 @@ async function remove() {
                       placeholder="Giờ giấc tự do, không ồn ào sau 23h, giữ gìn vệ sinh chung…"
                       :aria-invalid="!!errors.rules"
                     ></textarea>
+                    <small v-if="activeHouseHint === 'rules' && !errors.rules" class="field-input-hint">Lưu ý: {{ houseFieldHints.rules }}</small>
                   </label>
                   <small class="error" v-if="errors.rules">{{ errors.rules }}</small>
                 </div>
@@ -808,7 +820,7 @@ async function remove() {
                   </div>
 
                   <div class="field-block">
-                    <label class="field">
+                    <label class="field" @focusin="showHouseHint('street')" @focusout="hideHouseHint($event, 'street')">
                       <span>Địa chỉ <b class="required">*</b></span>
                       <input
                         v-model="form.street"
@@ -816,6 +828,7 @@ async function remove() {
                         placeholder="Vd: 123 Đường ABC"
                         :aria-invalid="!!errors.street"
                       />
+                      <small v-if="activeHouseHint === 'street' && !errors.street" class="field-input-hint">Lưu ý: {{ houseFieldHints.street }}</small>
                     </label>
                     <small class="error" v-if="errors.street">{{ errors.street }}</small>
                   </div>
@@ -1467,10 +1480,25 @@ async function remove() {
 }
 
 .form-fields-vertical .field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-bottom: 0;
+}
+.house-wizard-form .field-input-hint {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  color: #52666a;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: clip;
 }
 
 .field span {

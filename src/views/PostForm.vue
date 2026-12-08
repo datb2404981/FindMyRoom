@@ -49,6 +49,39 @@ const steps = computed(() => [
 const houseInputFocused = ref(false);
 const highlightedHouseIndex = ref(-1);
 const houseDropdownRef = ref(null);
+const activeFieldHint = ref("");
+const fieldHints = {
+  title: { note: "Tối đa 255 ký tự.", example: "Tìm bạn nữ ở ghép gần trường" },
+  moveIn: { note: "Không chọn ngày trong quá khứ." },
+  count: { note: "Nhập số phòng từ 1 trở lên.", example: "1" },
+  people: { note: "Nhập số nguyên từ 1 trở lên.", example: "1" },
+  area: { note: "Nhập diện tích bằng m², tối thiểu 1.", example: "25" },
+  price: { note: "Nhập số tiền thuê phòng.", example: "2.500.000đ" },
+  deposit: { note: "Không bắt buộc; nhập tiền cọc.", example: "1.000.000đ" },
+  perPerson: { note: "Nhập tiền trọ mỗi người.", example: "1.200.000đ" },
+  electric: { note: "Nhập giá điện.", example: "3.000đ/kWh" },
+  water: { note: "Nhập giá nước.", example: "18.000đ/m³" },
+  internet: { note: "Không bắt buộc; nhập tiền internet.", example: "100.000đ/tháng" },
+  other: { note: "Mô tả khoản phí khác, tối đa 255 ký tự.", example: "Phí gửi xe: 50.000đ/tháng" },
+  desc: { note: "Mô tả chỗ ở, tối đa 255 ký tự.", example: "Phòng sạch sẽ, thoáng mát." },
+  street: { note: "Nhập số nhà và tên đường.", example: "123 đường 3/2" },
+  house: { note: "Gõ tên để tìm nhà trọ đã có trong hệ thống.", example: "Nhà trọ Minh An" },
+  habits: { note: "Nêu thói quen hoặc điều bạn mong muốn ở bạn cùng phòng.", example: "Ưu tiên người gọn gàng, không hút thuốc." },
+};
+
+function showFieldHint(key) {
+  if (fieldHints[key]) activeFieldHint.value = key;
+}
+
+function hideFieldHint(event, key) {
+  if (!event.currentTarget.contains(event.relatedTarget) && activeFieldHint.value === key) {
+    activeFieldHint.value = "";
+  }
+}
+
+function preventDateTyping(event) {
+  if (event.key !== "Tab") event.preventDefault();
+}
 
 const systemHouses = computed(() => {
   if (!rental.value) return houseDirectory.houses.filter(house => house.status === 'Đang hoạt động')
@@ -752,6 +785,8 @@ function locate() {
                   ? (['houseId', 'count', 'area'].includes(key) ? 'col-span-2' : 'col-span-3')
                   : 'col-span-3'
             ]"
+            @focusin="showFieldHint(key)"
+            @focusout="hideFieldHint($event, key)"
             ><span>{{ label }} <b v-if="required" class="required">*</b></span
             ><GenderDropdown v-if="type === 'gender'" v-model="draft[key]" :label="label" /><AppDropdown
               v-else-if="type === 'school'"
@@ -792,6 +827,8 @@ function locate() {
               v-model="draft[key]"
               :aria-label="label + (required ? ' *' : '')"
               :type="type"
+              @keydown="type === 'date' && preventDateTyping($event)"
+              @beforeinput="type === 'date' && $event.preventDefault()"
               :maxlength="type === 'text' ? 255 : undefined"
               :min="
                 type === 'date'
@@ -802,15 +839,15 @@ function locate() {
                 placeholder || (type === 'number' ? 'Nhập giá trị' : 'Nhập thông tin')
               "
               :aria-invalid="!!errors[key]"
-            /><small v-if="key === 'curfew'" class="muted">Để trống nếu giờ giấc tự do.</small><small class="error" v-if="errors[key]">{{ errors[key] }}</small></component
-          ><label class="field span-two col-span-full"
+            /><small v-if="activeFieldHint === key && fieldHints[key] && !errors[key]" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ fieldHints[key].note }}<template v-if="fieldHints[key].example"> · Ví dụ: {{ fieldHints[key].example }}</template></small><small v-if="key === 'curfew'" class="muted">Để trống nếu giờ giấc tự do.</small><small class="error" v-if="errors[key]">{{ errors[key] }}</small></component
+          ><label class="field span-two col-span-full" @focusin="showFieldHint('desc')" @focusout="hideFieldHint($event, 'desc')"
             ><span>Mô tả chi tiết</span
             ><textarea
               maxlength="255"
               rows="5"
               v-model="draft.desc"
               placeholder="Mô tả phòng, người bạn muốn ở cùng và những lưu ý…"
-            ></textarea>
+            ></textarea><small v-if="activeFieldHint === 'desc'" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ fieldHints.desc.note }} · Ví dụ: {{ fieldHints.desc.example }}</small>
           </label></div></template
       ><template v-if="step === 2"
         ><h2>Vị trí & Địa lý</h2>
@@ -818,18 +855,18 @@ function locate() {
           <div>
             <label class="field"
               ><span>Tỉnh / Thành phố</span><input v-model="draft.city" readonly /></label
-            ><div class="field"
+            ><div class="field" @focusin="showFieldHint('ward')" @focusout="hideFieldHint($event, 'ward')"
               ><span>Phường / Xã <b class="required">*</b></span
               ><AppDropdown v-model="draft.ward" label="Phường / Xã" :invalid="!!errors.ward" :options="wardOptions" :disabled="state.user.role === 'landlord' || !!selectedHouse" /><small class="error">{{ errors.ward }}</small></div
-            ><label class="field"
+            ><label class="field" @focusin="showFieldHint('street')" @focusout="hideFieldHint($event, 'street')"
               ><span>Tên đường / số nhà <b class="required">*</b></span
               ><input maxlength="255"
                 v-model="draft.street"
                 placeholder="Ví dụ: 123 đường 3/2"
                 :aria-invalid="!!errors.street"
                 :disabled="state.user.role === 'landlord' || !!selectedHouse"
-              /><small class="error">{{ errors.street }}</small></label
-            ><div class="field house-autocomplete-field" ref="houseDropdownRef">
+              /><small v-if="!rental && activeFieldHint === 'street' && !errors.street" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ fieldHints.street.note }} · Ví dụ: {{ fieldHints.street.example }}</small><small class="error">{{ errors.street }}</small></label
+            ><div class="field house-autocomplete-field" :class="{ 'has-input-hint': !rental && houseInputFocused && !selectedHouse }" ref="houseDropdownRef" @focusin="showFieldHint('house')" @focusout="hideFieldHint($event, 'house')">
               <label for="post-house-input" class="field-label">
                 <span>Tên trọ</span>
                 <span class="field-optional">Không bắt buộc</span>
@@ -935,13 +972,13 @@ function locate() {
                 </ul>
               </div>
 
-              <p class="house-meta-hint" :class="{ 'is-linked': selectedHouse }">
+              <p v-if="selectedHouse || houseInputFocused" class="house-meta-hint" :class="{ 'is-linked': selectedHouse, 'is-input-hint': !selectedHouse }">
                 <Icon :name="selectedHouse ? 'check' : 'info'" :size="15" />
                 <span v-if="selectedHouse">
                   Thông tin và đánh giá của <strong>{{ selectedHouse.name }}</strong> sẽ xuất hiện cùng bài đăng.
                 </span>
                 <span v-else>
-                  Gõ để tìm nhà trọ có sẵn nhằm tự động gắn kèm đánh giá và vị trí.
+                  {{ fieldHints.house.note }} <strong>Ví dụ: {{ fieldHints.house.example }}</strong>
                 </span>
               </p>
               <p v-if="houseDirectory.error || errors.house" class="error" role="alert">{{ houseDirectory.error || errors.house }}</p>
@@ -1038,14 +1075,14 @@ function locate() {
             >
           </div>
         </fieldset>
-        <label v-if="!rental" class="field"
+        <label v-if="!rental" class="field" @focusin="showFieldHint('habits')" @focusout="hideFieldHint($event, 'habits')"
           ><span>Thói quen sống / lưu ý khác</span
           ><textarea
             maxlength="255"
             v-model="draft.habits"
             rows="3"
             placeholder="Những điều bạn mong muốn ở người ở cùng…"
-          ></textarea></label></template
+          ></textarea><small v-if="activeFieldHint === 'habits'" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ fieldHints.habits.note }} · Ví dụ: {{ fieldHints.habits.example }}</small></label></template
       >
       <div class="form-actions">
         <button
@@ -1313,6 +1350,21 @@ function locate() {
   grid-column: 1 / -1;
 }
 .post-panel .form-grid > .field > small.error { position: absolute; top: calc(100% + 3px); left: 0; }
+.post-panel .field { position: relative; }
+.post-panel .field-input-hint {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  color: #52666a;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: clip;
+}
 @media (max-width: 800px) {
   .post-panel .form-grid {
     grid-template-columns: 1fr;
@@ -1625,6 +1677,32 @@ function locate() {
 .house-meta-hint strong {
   color: inherit;
   font-weight: 700;
+}
+.house-meta-hint.is-input-hint {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 51;
+  display: block;
+  overflow: hidden;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.house-meta-hint.is-input-hint svg { display: none; }
+.house-autocomplete-field.has-input-hint .house-suggestions-panel,
+.house-autocomplete-field.has-input-hint > .help {
+  top: calc(100% + 22px);
+}
+.house-autocomplete-field.has-input-hint > .help {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  margin: 0;
 }
 
 /* Preview trigger & unified modal */

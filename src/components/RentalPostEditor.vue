@@ -32,6 +32,19 @@ function selectRoommateHouse(id) {
   if (house) Object.assign(form, { address: house.address, street: house.street || house.address, ward: house.ward, city: house.city, latitude: house.latitude, longitude: house.longitude })
 }
 const tab = ref('general'), errors = reactive({}), uploading = ref(false), imageError = ref('')
+const activeHint = ref('')
+const fieldHints = {
+  title: 'Tối đa 255 ký tự.', moveIn: 'Không chọn ngày trong quá khứ.',
+  people: 'Nhập số từ 1 trở lên.', area: 'Nhập diện tích phòng, tối thiểu 1 m².',
+  price: 'Nhập tiền thuê phòng.', perPerson: 'Nhập tiền trọ mỗi người.',
+  electric: 'Nhập giá điện.', water: 'Nhập giá nước.', internet: 'Không bắt buộc; nhập tiền internet.', deposit: 'Không bắt buộc; nhập tiền cọc.',
+  other: 'Mô tả khoản phí khác, tối đa 255 ký tự.', desc: 'Mô tả phòng, tối đa 255 ký tự.',
+  habits: 'Nêu thói quen hoặc mong muốn ở bạn cùng phòng.', address: 'Nhập số nhà, tên đường và khu vực.',
+}
+function showHint(key) { if (fieldHints[key]) activeHint.value = key }
+function hideHint(event, key) { if (!event.currentTarget.contains(event.relatedTarget) && activeHint.value === key) activeHint.value = '' }
+function preventDateTyping(event) { if (event.key !== 'Tab') event.preventDefault() }
+const minDate = new Date().toLocaleDateString('en-CA')
 const photos = ref([...(props.post.images?.length ? props.post.images : [props.post.image])].filter(Boolean))
 const dragging = ref(false)
 let dragDepth = 0
@@ -169,30 +182,31 @@ async function save() {
           </header>
           <form id="rental-edit-form" class="editor-content" novalidate @submit.prevent="save">
             <div v-show="tab === 'general'" data-tab="general" class="editor-grid">
-              <label class="field title-field"><span>Tiêu đề bài đăng *</span><input v-model="form.title" aria-label="Tiêu đề bài đăng *" maxlength="255" :aria-invalid="!!errors.title"><small v-if="errors.title" class="error">{{ errors.title }}</small></label>
+              <label class="field title-field" @focusin="showHint('title')" @focusout="hideHint($event, 'title')"><span>Tiêu đề bài đăng *</span><input v-model="form.title" aria-label="Tiêu đề bài đăng *" maxlength="255" :aria-invalid="!!errors.title"><small v-if="errors.title" class="error">{{ errors.title }}</small><small v-else-if="activeHint === 'title'" class="field-input-hint">Lưu ý: {{ fieldHints.title }}</small></label>
               <div class="field status-field"><span>Trạng thái</span><AppDropdown v-model="form.status" label="Trạng thái" :options="statuses" /></div>
               <template v-if="roommate">
                 <div class="field"><span>Đối tượng (nam/nữ) *</span><AppDropdown v-model="form.gender" label="Đối tượng (nam/nữ) *" :options="['Tất cả', 'Nam', 'Nữ']" :invalid="!!errors.gender"/><small v-if="errors.gender" class="error">{{ errors.gender }}</small></div>
                 <div class="field"><span>Trường đại học nhắm tới</span><AppDropdown v-model="form.school" label="Trường đại học nhắm tới" :options="universityOptions"/></div>
-                <label class="field"><span>Ngày có thể chuyển vào *</span><input v-model="form.moveIn" type="date" :aria-invalid="!!errors.moveIn"><small v-if="errors.moveIn" class="error">{{ errors.moveIn }}</small></label>
+                <label class="field" @focusin="showHint('moveIn')" @focusout="hideHint($event, 'moveIn')"><span>Ngày có thể chuyển vào *</span><input v-model="form.moveIn" type="date" :min="minDate" @keydown="preventDateTyping" @beforeinput.prevent :aria-invalid="!!errors.moveIn"><small v-if="errors.moveIn" class="error">{{ errors.moveIn }}</small><small v-else-if="activeHint === 'moveIn'" class="field-input-hint">Lưu ý: {{ fieldHints.moveIn }}</small></label>
               </template>
               <template v-else>
                 <label class="field"><span>Giờ giấc</span><input v-model="form.curfew" type="time"><small class="help">Để trống nếu giờ giấc tự do.</small></label>
               </template>
-              <div v-for="[key, label, min, required] in numericFields" :key="key" class="field">
+              <div v-for="[key, label, min, required] in numericFields" :key="key" class="field" @focusin="showHint(key)" @focusout="hideHint($event, key)">
                 <span>{{ label }}{{ required ? ' *' : '' }}</span>
                 <MoneyInput v-if="moneyFields.has(key)" v-model="form[key]" :label="label + (required ? ' *' : '')" :invalid="!!errors[key]" />
                 <input v-else :value="form[key]" :aria-label="label + (required ? ' *' : '')" type="number" min="1" max="999999999" step="1" :aria-invalid="!!errors[key]" @input="updatePositiveNumber(key, $event)" @blur="form[key] = form[key] === '' ? 1 : Math.max(1, Number(form[key]))">
                 <small v-if="errors[key]" class="error">{{ errors[key] }}</small>
+                <small v-else-if="activeHint === key && fieldHints[key]" class="field-input-hint">Lưu ý: {{ fieldHints[key] }}</small>
               </div>
-              <label class="field full-width"><span>Chi phí khác</span><input v-model="form.other" maxlength="255" placeholder="Ví dụ: Giữ xe 50.000đ; rác 20.000đ"></label>
-              <label class="field full-width"><span>Mô tả chi tiết phòng</span><textarea v-model="form.desc" maxlength="255" rows="4"/></label>
-              <label v-if="roommate" class="field full-width"><span>Thói quen sống / lưu ý khác</span><textarea v-model="form.habits" maxlength="255" rows="3"/></label>
+              <label class="field full-width" @focusin="showHint('other')" @focusout="hideHint($event, 'other')"><span>Chi phí khác</span><input v-model="form.other" maxlength="255" placeholder="Ví dụ: Giữ xe 50.000đ; rác 20.000đ"><small v-if="activeHint === 'other'" class="field-input-hint">Lưu ý: {{ fieldHints.other }}</small></label>
+              <label class="field full-width" @focusin="showHint('desc')" @focusout="hideHint($event, 'desc')"><span>Mô tả chi tiết phòng</span><textarea v-model="form.desc" maxlength="255" rows="4"/><small v-if="activeHint === 'desc'" class="field-input-hint">Lưu ý: {{ fieldHints.desc }}</small></label>
+              <label v-if="roommate" class="field full-width" @focusin="showHint('habits')" @focusout="hideHint($event, 'habits')"><span>Thói quen sống / lưu ý khác</span><textarea v-model="form.habits" maxlength="255" rows="3"/><small v-if="activeHint === 'habits'" class="field-input-hint">Lưu ý: {{ fieldHints.habits }}</small></label>
             </div>
             <div v-show="tab === 'address'" data-tab="address" class="editor-grid">
               <template v-if="roommate">
                 <div class="field full-width"><span>Nhà trọ</span><AppDropdown :model-value="form.houseId || ''" @update:model-value="selectRoommateHouse" label="Nhà trọ" :options="roommateHouseOptions" :invalid="!!errors.houseId" :disabled="houseDirectory.loading"/><small v-if="houseDirectory.error || errors.houseId" class="error">{{ houseDirectory.error || errors.houseId }}</small><small v-else class="help">Chọn nhà trọ trong hệ thống để tự động điền địa chỉ hoặc nhập địa chỉ thủ công bên dưới.</small></div>
-                <label class="field full-width"><span>Địa chỉ *</span><input v-model="form.address" maxlength="255" aria-label="Địa chỉ *" placeholder="Ví dụ: 123 đường 3/2, Ninh Kiều, Cần Thơ" :aria-invalid="!!errors.address"><small v-if="errors.address" class="error">{{ errors.address }}</small></label>
+                <label class="field full-width" @focusin="showHint('address')" @focusout="hideHint($event, 'address')"><span>Địa chỉ *</span><input v-model="form.address" maxlength="255" aria-label="Địa chỉ *" placeholder="Ví dụ: 123 đường 3/2, Ninh Kiều, Cần Thơ" :aria-invalid="!!errors.address"><small v-if="errors.address" class="error">{{ errors.address }}</small><small v-else-if="activeHint === 'address'" class="field-input-hint">Lưu ý: {{ fieldHints.address }}</small></label>
               </template>
               <template v-else>
                 <div class="field full-width"><span>Chọn nhà trọ *</span><AppDropdown v-model="form.houseId" label="Chọn nhà trọ *" :invalid="!!errors.houseId" :options="[{ value: '', label: 'Chọn nhà trọ' }, ...houseOptions.map(h => ({ value: h.id, label: h.name }))]" /><small v-if="errors.houseId" class="error">{{ errors.houseId }}</small></div>
@@ -255,6 +269,8 @@ async function save() {
 .editor-grid .status-field { grid-column: span 1; }
 .editor-grid :is(input, select, textarea) { min-width: 0; width: 100%; }
 .editor-grid .help { margin: 0; font-size: 12px; }
+.editor-grid .field { position: relative; }
+.editor-grid .field-input-hint { position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 2; display: block; overflow: hidden; color: #52666a; font-size: 13px; line-height: 18px; white-space: nowrap; text-overflow: clip; }
 .editor-footer { padding: 18px 30px; border-top: 1px solid var(--line); background: #fff; }
 .editor-footer > div { display: flex; justify-content: flex-end; gap: 12px; }
 .editor-footer > p { margin: 0 0 12px; }
