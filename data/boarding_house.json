@@ -90,57 +90,21 @@
     "rules": "Giữ vệ sinh chung, hạn chế tiếng ồn sau 22 giờ."
   },
   {
-    "boarding_house_id": "house-1794382356590",
-    "account_id": "4e9e40c3-d7dd-4d33-a3c1-25a48d7de515",
-    "house_name": "Minh Khoa",
-    "house_address": "123, Ninh Kiều, Cần Thơ",
+    "boarding_house_id": "house-1796548568060",
+    "account_id": "346ffd59-6a1f-4619-b4a4-c0c5aedca635",
+    "house_name": "Nhà trọ Hoàng Thịnh",
+    "house_address": "đường 3/2, Ninh Kiều, Cần Thơ",
     "house_latitude": null,
     "house_longitude": null,
-    "rules": "231"
+    "rules": "không làm ồn sau 23h"
   },
   {
-    "boarding_house_id": "house-1794590209150",
-    "account_id": "bccea742-6ac4-4b93-8981-b6e6135de673",
-    "house_name": "123",
-    "house_address": "123, Thới Long, Cần Thơ",
+    "boarding_house_id": "house-1796548795260",
+    "account_id": "346ffd59-6a1f-4619-b4a4-c0c5aedca635",
+    "house_name": "Nhà trọ Minh Châu",
+    "house_address": "Đường Nguyễn Văn Cừ, Ninh Kiều, Cần Thơ",
     "house_latitude": null,
     "house_longitude": null,
-    "rules": "123"
-  },
-  {
-    "boarding_house_id": "house-1794734685433",
-    "account_id": "demo-landlord",
-    "house_name": "Minh KHOA",
-    "house_address": "123, Ninh Kiều, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": "123"
-  },
-  {
-    "boarding_house_id": "house-1796126572698",
-    "account_id": "demo-landlord",
-    "house_name": "12312",
-    "house_address": "534345, Ninh Kiều, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": "Giờ giấc tự do, giữ gìn vệ sinh chung."
-  },
-  {
-    "boarding_house_id": "house-1796127502301",
-    "account_id": "demo-landlord",
-    "house_name": "342424",
-    "house_address": "234, Ninh Kiều, Cần Thơ",
-    "house_latitude": null,
-    "house_longitude": null,
-    "rules": ""
-  },
-  {
-    "boarding_house_id": "house-1796129034969",
-    "account_id": "55b93e37-e1da-46d6-9515-0ba906331859",
-    "house_name": "Nhaf troj abc",
-    "house_address": "sdfsdf, Ninh Kiều, Cần Thơ",
-    "house_latitude": 10.015034283434408,
-    "house_longitude": 105.76152058729652,
-    "rules": "r65865"
+    "rules": "không làm ồn sau 23h đêm"
   }
 ]

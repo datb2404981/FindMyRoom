@@ -5,10 +5,10 @@ import Icon from '../components/Icon.vue'
 import MatchFilterPanel from '../components/MatchFilterPanel.vue'
 import {people,money} from '../data'
 import {roommateDirectory,loadRoommates} from '../roommates'
-import {schools} from '../search-filters'
+import {schools,priceRanges} from '../search-filters'
 import {state} from '../store'
 
-const defaults=()=>({locationMode:'place',school:'',district:'',gender:'',amenities:[],nearby:[],habits:[]})
+const defaults=()=>({locationMode:'place',school:'',district:'',price:'',gender:'',amenities:[],nearby:[],habits:[]})
 const router=useRouter(),route=useRoute()
 const started=ref(!!route.query.start),preferences=ref(defaults()),notice=ref(''),stage=ref(null)
 const history=ref([])
@@ -36,10 +36,11 @@ onUnmounted(()=>{
 const normalizeSchool=name=>(name||'').replace(/^Trường\s+/i,'').trim().toLowerCase()
 
 function matchesFilters(p){
- const f=preferences.value,school=schools.find(s=>s.id===f.school)
+ const f=preferences.value,school=schools.find(s=>s.id===f.school),priceRange=f.price?priceRanges.find(r=>r.id===f.price):null,priceValue=Number(p.price)
  return (
   (!f.district||p.district===f.district)&&
   (!f.school||normalizeSchool(p.school)===normalizeSchool(school?.name))&&
+  (!priceRange||(Number.isFinite(priceValue)&&priceValue>=priceRange.min&&priceValue<priceRange.max))&&
   (!f.gender||p.gender===f.gender)&&
   (!f.amenities?.length||f.amenities.every(a=>p.amenities?.includes(a)))&&
   (!f.nearby?.length||f.nearby.every(n=>p.nearby?.includes(n)))&&
@@ -355,7 +356,10 @@ function resetToStart(){
 }
 
 function restart(){
- resetToStart()
+ history.value=[]
+ state.passed=[]
+ restoredId.value=null
+ notice.value=''
 }
 
 async function begin(){
@@ -392,7 +396,7 @@ async function begin(){
         v-model="preferences"
         :class="{ 'mobile-filter-hidden': started }"
         @start="begin"
-        @reset="resetFilters"
+        @reset="resetToStart"
       />
 
       <section ref="stage" class="match-stage" aria-label="Kết quả ghép trọ" tabindex="-1">

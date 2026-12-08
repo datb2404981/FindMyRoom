@@ -238,5 +238,29 @@
     "move_in_date": "2026-11-03",
     "hobbies": "Cầu lông, chơi cờ",
     "expires_at": "2026-11-02T14:30:45+07:00"
+  },
+  {
+    "roommate_post_id": "post-1796551578327",
+    "university_id": "UNI000001",
+    "student_code": "7370a0ea-5020-4f7f-9c54-42afe1976bd9",
+    "title": "Tìm bạn nữ ở cùng",
+    "description": "",
+    "distance_to_school": null,
+    "preferred_gender": "Nữ",
+    "current_room_price": 1500000,
+    "area": 25,
+    "electric_price": 18000,
+    "water_price": 18000,
+    "internet_price": 0,
+    "other_service_fee": "",
+    "current_address": "đường 3/2, Ninh Kiều, Cần Thơ",
+    "longitude": 105.766,
+    "latitude": 10.026,
+    "status": "Còn phòng",
+    "posted_at": "2026-12-06T10:06:18.391Z",
+    "vacancies": 1,
+    "move_in_date": "2026-12-18",
+    "hobbies": "",
+    "expires_at": null
   }
 ]

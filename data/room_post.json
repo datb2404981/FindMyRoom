@@ -14,7 +14,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": null,
     "status": "Còn phòng",
-    "posted_at": "2026-10-15T14:30:45+07:00"
+    "posted_at": "2026-10-15T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000002",
@@ -31,7 +32,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": "00:00:00",
     "status": "Ẩn",
-    "posted_at": "2026-10-16T14:30:45+07:00"
+    "posted_at": "2026-10-16T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000003",
@@ -48,7 +50,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": "00:00:00",
     "status": "Còn phòng",
-    "posted_at": "2026-10-17T14:30:45+07:00"
+    "posted_at": "2026-10-17T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000004",
@@ -65,7 +68,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": null,
     "status": "Hết phòng",
-    "posted_at": "2026-10-18T14:30:45+07:00"
+    "posted_at": "2026-10-18T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000005",
@@ -82,7 +86,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": "00:00:00",
     "status": "Còn phòng",
-    "posted_at": "2026-10-19T14:30:45+07:00"
+    "posted_at": "2026-10-19T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000006",
@@ -99,7 +104,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": "00:00:00",
     "status": "Ẩn",
-    "posted_at": "2026-10-20T14:30:45+07:00"
+    "posted_at": "2026-10-20T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000007",
@@ -116,7 +122,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": null,
     "status": "Hết phòng",
-    "posted_at": "2026-10-21T14:30:45+07:00"
+    "posted_at": "2026-10-21T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000008",
@@ -133,7 +140,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": "00:00:00",
     "status": "Còn phòng",
-    "posted_at": "2026-10-22T14:30:45+07:00"
+    "posted_at": "2026-10-22T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000009",
@@ -150,7 +158,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": "00:00:00",
     "status": "Ẩn",
-    "posted_at": "2026-10-23T14:30:45+07:00"
+    "posted_at": "2026-10-23T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000010",
@@ -167,7 +176,8 @@
     "room_post_description": "Phòng thoáng, có nhà vệ sinh riêng và chỗ để xe.",
     "curfew": null,
     "status": "Còn phòng",
-    "posted_at": "2026-10-24T14:30:45+07:00"
+    "posted_at": "2026-10-24T14:30:45+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000011",
@@ -184,7 +194,8 @@
     "room_post_description": "Phòng mới 100%, gác lửng đúc cao không đụng đầu, bếp chữ L ốp đá hoa cương sang trọng có bồn rửa đôi. Cửa sổ kính lấy sáng tự nhiên, thoáng mát, yên tĩnh, an ninh tốt.",
     "curfew": null,
     "status": "Còn phòng",
-    "posted_at": "2026-11-16T08:30:00+07:00"
+    "posted_at": "2026-11-16T08:30:00+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000012",
@@ -201,7 +212,8 @@
     "room_post_description": "Căn hộ duplex thiết kế hiện đại, đầy đủ nội thất cao cấp: quầy bar bếp, ghế bar gỗ, sofa mini, gác ngủ decor ấm cúng. Phù hợp sinh viên hoặc nhân viên văn phòng yêu thích không gian sống thẩm mỹ.",
     "curfew": null,
     "status": "Còn phòng",
-    "posted_at": "2026-11-16T09:15:00+07:00"
+    "posted_at": "2026-11-16T09:15:00+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000013",
@@ -218,7 +230,8 @@
     "room_post_description": "Phòng trọ giá rẻ sinh viên, gác bê tông kiên cố, có kệ chén inox và bồn rửa riêng. Cửa sổ sắt rộng thoáng mát cả ngày, khu trọ an ninh, yên tĩnh, chủ nhà thân thiện.",
     "curfew": null,
     "status": "Còn phòng",
-    "posted_at": "2026-11-16T10:00:00+07:00"
+    "posted_at": "2026-11-16T10:00:00+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000014",
@@ -235,7 +248,8 @@
     "room_post_description": "Khu trọ mới xây gồm 2 dãy đối diện, hành lang chung 3m lát gạch sạch sẽ có mái che cao ráo. Đồng hồ điện nước riêng biệt từng phòng, cổng rào vân tay kiên cố, camera 24/24.",
     "curfew": null,
     "status": "Còn phòng",
-    "posted_at": "2026-11-16T11:20:00+07:00"
+    "posted_at": "2026-11-16T11:20:00+07:00",
+    "count": null
   },
   {
     "room_post_id": "RP00000015",
@@ -252,7 +266,8 @@
     "room_post_description": "Phòng trọ cao cấp trong khu dân cư yên tĩnh, có gác lửng rộng, ban công và khu vực bếp nấu nướng riêng. Đã trang bị máy lạnh Inverter tiết kiệm điện, máy nước nóng, khóa cổng vân tay thông minh.",
     "curfew": null,
     "status": "Còn phòng",
-    "posted_at": "2026-11-16T14:00:00+07:00"
+    "posted_at": "2026-11-16T14:00:00+07:00",
+    "count": null
   },
   {
     "room_post_id": "post-1794734711146",
@@ -287,5 +302,23 @@
     "curfew": "16:27",
     "status": "Còn phòng",
     "posted_at": "2026-11-15T09:25:42.927Z"
+  },
+  {
+    "room_post_id": "post-1796548692551",
+    "boarding_house_id": "house-1796548568060",
+    "room_post_title": "Phòng trọ Hoàng Thịnh có gác",
+    "room_post_area": 50,
+    "room_post_price": 2000000,
+    "deposit": 1000000,
+    "room_post_water_price": 18000,
+    "room_post_electronic_price": 100000,
+    "room_post_internet_price": 150000,
+    "room_post_other_service_fee": "",
+    "max_occupants": 2,
+    "count": 3,
+    "room_post_description": "",
+    "curfew": "",
+    "status": "Còn phòng",
+    "posted_at": "2026-12-06T09:18:12.656Z"
   }
 ]

@@ -99,7 +99,6 @@
     "student_verified_at": "2026-10-10T14:30:45+07:00",
     "university_id": "UNI000003"
   },
-
   {
     "account_id": "c4ca610a-7fa3-44df-bb3e-2471ae56772f",
     "student_code": "d1a3b6eb-f9d3-4e64-b47d-0c8f84f5a231",
@@ -173,6 +172,26 @@
   {
     "account_id": "6d08d7e2-d3a4-4c84-b482-84b8f92c3ce7",
     "student_code": "7330f7f3-93e1-4cb9-b18d-2bae17993347",
+    "major": "",
+    "gender": "Nam",
+    "date_of_birth": null,
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
+  },
+  {
+    "account_id": "e538f0cc-6a45-4d4d-96d8-93a09d7d394d",
+    "student_code": "7370a0ea-5020-4f7f-9c54-42afe1976bd9",
+    "major": "",
+    "gender": "Nam",
+    "date_of_birth": null,
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
+  },
+  {
+    "account_id": "6166c1b2-eb7a-41af-8eee-7b88f4535b6d",
+    "student_code": "d493bb04-8693-4e63-bcfc-9b85c0f2ffd6",
     "major": "",
     "gender": "Nam",
     "date_of_birth": null,

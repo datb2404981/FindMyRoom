@@ -69,7 +69,7 @@ export const rentalFields = {
   id: 'room_post_id', houseId: 'boarding_house_id', title: 'room_post_title',
   area: 'room_post_area', price: 'room_post_price', deposit: 'deposit', water: 'room_post_water_price',
   electric: 'room_post_electronic_price', internet: 'room_post_internet_price', other: 'room_post_other_service_fee',
-  people: 'max_occupants', desc: 'room_post_description', curfew: 'curfew', status: 'status', postedAt: 'posted_at',
+  people: 'max_occupants', count: 'count', desc: 'room_post_description', curfew: 'curfew', status: 'status', postedAt: 'posted_at',
 }
 export { read as readRows, write as writeRows }
 export const roommateFields = {

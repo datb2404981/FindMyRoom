@@ -544,5 +544,47 @@
     "is_active": true,
     "provider": "local",
     "created_at": "2026-12-04T14:34:44.520Z"
+  },
+  {
+    "account_id": "346ffd59-6a1f-4619-b4a4-c0c5aedca635",
+    "full_name": "Khoa Chủ trọ",
+    "email": "chutro123123@example.com",
+    "password": "scrypt:4647f97adbf49d46c4b3834649795d27:92b19bb215415e6643f1fd98eaebe1a151c5d169f827accb51c39e0fa03fed68af0d26d4e80951b3450c67027aaa7e18f2cc83d9ed6a988647acd06be6b0de67",
+    "phone": "0931312313",
+    "avatar_url": null,
+    "role": "landlord",
+    "zalo_phone": "0931312313",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-06T09:13:39.590Z"
+  },
+  {
+    "account_id": "e538f0cc-6a45-4d4d-96d8-93a09d7d394d",
+    "full_name": "Nguyễn Phúc Minh Khoa",
+    "email": "minhkhoa291126@gmail.com",
+    "password": "scrypt:e0e68146ff206fd694edf6f6fd38c30c:f83b9062062b864c1291a33ebf71f24422f0fc30e3960a45519dff9fd60eeffa2ea4e8c5dafa0b12dd6021fe859317a3b75a145d00ca4375397fe9f20b99e676",
+    "phone": "0912345678",
+    "avatar_url": null,
+    "role": "student",
+    "zalo_phone": "0912345678",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-06T09:58:24.335Z"
+  },
+  {
+    "account_id": "6166c1b2-eb7a-41af-8eee-7b88f4535b6d",
+    "full_name": "Nguyễn Phúc Minh Khoa",
+    "email": "minhkhoa112233@gmail.com",
+    "password": "scrypt:91f753ddd09879fab4e7876718213d34:0d1e2dcbb962176a77ff12db865325b0a3bc339b3deedd5388961f7e88aa3e61036f494bce1d7b11fe5e140e9df6b29c657ba2d911b0fe23d95475e5238d931e",
+    "phone": "0987654321",
+    "avatar_url": null,
+    "role": "student",
+    "zalo_phone": "0987654321",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-06T09:53:23.446Z"
   }
 ]
