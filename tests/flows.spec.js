@@ -39,6 +39,9 @@ for (const kind of ["rental", "roommate"]) {
         .getByLabel("Ngày có thể chuyển vào *", { exact: true })
         .fill("2027-12-10");
     for (const input of await page.getByRole("spinbutton").all()) await input.fill("100");
+    await page.getByLabel("Tiền điện (đ/kWh) *", { exact: true }).fill("1");
+    await page.getByLabel("Tiền nước (đ/m³) *", { exact: true }).fill("10");
+    await page.getByLabel(kind === "rental" ? "Tiền wifi (đ/tháng)" : "Tiền internet (đ/tháng)", { exact: true }).fill("0");
     await page.getByRole("button", { name: "Tiếp theo", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Vị trí & Địa lý", exact: true }),
@@ -88,6 +91,21 @@ for (const kind of ["rental", "roommate"]) {
       .getByRole(kind === "rental" ? "button" : "link", { name: "Chỉnh sửa" })
       .click();
     await expect(fee).toHaveValue(value);
+  });
+}
+
+for (const kind of ["rental", "roommate"]) {
+  test(`${kind} post title requires at least 15 characters`, async ({ page }) => {
+    await login(page, kind === "rental" ? "landlord" : "student", `/dang-bai/${kind}`);
+    const title = page.getByLabel("Tiêu đề bài đăng *", { exact: true });
+    const error = page.getByText("Tiêu đề phải có ít nhất 15 ký tự.", { exact: true });
+    await expect(title).toHaveAttribute("minlength", "15");
+    await title.fill("Tìm bạn");
+    await page.getByRole("button", { name: "Tiếp theo", exact: true }).click();
+    await expect(error).toBeVisible();
+    await title.fill("Tìm bạn nữ ở ghép gần trường");
+    await page.getByRole("button", { name: "Tiếp theo", exact: true }).click();
+    await expect(error).toHaveCount(0);
   });
 }
 test("matching is available to students and guests but not landlords", async ({
@@ -538,14 +556,10 @@ test("roommate posting validates, retains draft and unlocks management only for 
   await expect(page.getByLabel("Tiêu đề bài đăng *")).toBeFocused();
   await page.getByLabel("Tiêu đề bài đăng *").fill("Tìm bạn ở ghép kiểm thử");
   await page.getByLabel("Ngày có thể chuyển vào *").fill("2027-12-10");
-  for (const label of [
-    "Diện tích (m²) *",
-    "Tiền trọ (đ) *",
-    "Dự kiến giá/người (đ) *",
-    "Tiền điện (đ/kWh) *",
-    "Tiền nước (đ/m³) *",
-  ])
+  for (const label of ["Diện tích (m²) *", "Tiền trọ (đ) *", "Dự kiến giá/người (đ) *"])
     await page.getByLabel(label, { exact: true }).fill("100");
+  await page.getByLabel("Tiền điện (đ/kWh) *", { exact: true }).fill("1");
+  await page.getByLabel("Tiền nước (đ/m³) *", { exact: true }).fill("10");
   await page
     .getByLabel("Mô tả chi tiết", { exact: true })
     .fill("Phòng thoáng gần trường, giờ giấc tự do.");
@@ -734,8 +748,8 @@ test("landlord four-step rental posting, preview modal, save and edit", async ({
   await page.getByLabel("Chọn nhà trọ *", { exact: true }).selectOption("minh-an");
   await page.getByLabel("Giá thuê (đ/tháng) *", { exact: true }).fill("1800000");
   await page.getByLabel("Diện tích (m²) *", { exact: true }).fill("24");
-  await page.getByLabel("Giá điện (đ/kWh) *", { exact: true }).fill("3500");
-  await page.getByLabel("Giá nước (đ/m³) *", { exact: true }).fill("18000");
+  await page.getByLabel("Giá điện (đ/kWh) *", { exact: true }).fill("3");
+  await page.getByLabel("Giá nước (đ/m³) *", { exact: true }).fill("18");
   await page
     .getByLabel("Mô tả chi tiết", { exact: true })
     .fill("Phòng mẫu gần trường, có chỗ để xe.");

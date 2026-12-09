@@ -87,6 +87,29 @@ for (const [role, kind, priceLabel, moneyLabels] of [
   })
 }
 
+test('utility price warnings appear while typing and clear when corrected', async ({ page }) => {
+  await register(page, 'student')
+  await page.goto('/#/dang-bai/roommate')
+  const electric = page.getByLabel('Tiền điện (đ/kWh) *', { exact: true })
+  const water = page.getByLabel('Tiền nước (đ/m³) *', { exact: true })
+  const internet = page.getByLabel('Tiền internet (đ/tháng)', { exact: true })
+
+  await electric.fill('7')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền điện' })).toContainText('6.000')
+  await electric.fill('6')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền điện' })).toHaveCount(0)
+
+  await water.fill('26')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền nước' })).toContainText('25.000')
+  await water.fill('25')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền nước' })).toHaveCount(0)
+
+  await internet.fill('151')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền internet' })).toContainText('150.000')
+  await internet.fill('0')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền internet' })).toHaveCount(0)
+})
+
 test('old zero-valued drafts start at one and a fresh form can be closed', async ({ page }) => {
   await register(page, 'landlord')
   await page.goto('/#/dang-bai/rental')
@@ -132,4 +155,13 @@ test('editing keeps an existing 3,500 đồng price and saves new amounts in đ�
   const saved = (await (await page.request.get('/api/rentals')).json()).posts.find(post => post.id === postId)
   expect(saved.price).toBe(10000)
   expect(saved.electric).toBe(3500)
+
+  await page.locator('.manage-post').filter({ hasText: 'Bài đăng kiểm thử' }).getByRole('button', { name: 'Chỉnh sửa', exact: true }).click()
+  const editDialog = page.getByRole('dialog')
+  const electric = editDialog.getByLabel('Giá điện (đ/kWh) *', { exact: true })
+  await electric.fill('7')
+  await expect(editDialog.locator('.error').filter({ hasText: 'Tiền điện' })).toContainText('6.000')
+  await electric.fill('6')
+  await expect(editDialog.locator('.error').filter({ hasText: 'Tiền điện' })).toHaveCount(0)
+  await editDialog.getByRole('button', { name: 'Đóng chỉnh sửa bài đăng', exact: true }).click()
 })

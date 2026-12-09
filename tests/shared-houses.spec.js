@@ -131,7 +131,7 @@ test('student selects houses created by a landlord in a separate browser session
     await dialog.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click()
     await expect(dialog).toHaveCount(0)
     await student.goto('/#/dang-bai/roommate')
-    await student.getByLabel('Tiêu đề bài đăng *', { exact: true }).fill('Bài đăng khác')
+    await student.getByLabel('Tiêu đề bài đăng *', { exact: true }).fill('Bài đăng ghép khác')
     await student.getByLabel('Ngày có thể chuyển vào *', { exact: true }).fill('2027-12-10')
     for (const field of await student.getByRole('spinbutton').all()) await field.fill('100')
     await student.getByRole('button', { name: 'Tiếp theo', exact: true }).click()

@@ -10,6 +10,7 @@ import universities from "../../data/university.json";
 import { canThoUrbanWards } from "../data/can-tho-wards";
 import { amenities, nearby, lifestyles, money, boardingHouses } from "../data";
 import { state, validateField } from "../store";
+import { utilityPriceError, updateUtilityPriceError } from "../../utility-prices.js";
 import { rentalStatuses, rentalStatus } from '../rental-status'
 import { houseDirectory, loadHouses } from '../houses'
 import { saveRental } from '../rentals'
@@ -51,7 +52,7 @@ const highlightedHouseIndex = ref(-1);
 const houseDropdownRef = ref(null);
 const activeFieldHint = ref("");
 const fieldHints = {
-  title: { note: "Tối đa 255 ký tự.", example: "Tìm bạn nữ ở ghép gần trường" },
+  title: { note: "Nhập từ 15 đến 255 ký tự.", example: "Tìm bạn nữ ở ghép gần trường" },
   moveIn: { note: "Không chọn ngày trong quá khứ." },
   count: { note: "Nhập số phòng từ 1 trở lên.", example: "1" },
   people: { note: "Nhập số nguyên từ 1 trở lên.", example: "1" },
@@ -59,9 +60,9 @@ const fieldHints = {
   price: { note: "Nhập số tiền thuê phòng.", example: "2.500.000đ" },
   deposit: { note: "Không bắt buộc; nhập tiền cọc.", example: "1.000.000đ" },
   perPerson: { note: "Nhập tiền trọ mỗi người.", example: "1.200.000đ" },
-  electric: { note: "Nhập giá điện.", example: "3.000đ/kWh" },
-  water: { note: "Nhập giá nước.", example: "18.000đ/m³" },
-  internet: { note: "Không bắt buộc; nhập tiền internet.", example: "100.000đ/tháng" },
+  electric: { note: "1.000–6.000đ/kWh.", example: "3.000đ/kWh" },
+  water: { note: "1.000–25.000đ/m³.", example: "18.000đ/m³" },
+  internet: { note: "1.000–150.000đ/tháng; để trống hoặc nhập 0 nếu miễn phí.", example: "100.000đ/tháng" },
   other: { note: "Mô tả khoản phí khác, tối đa 255 ký tự.", example: "Phí gửi xe: 50.000đ/tháng" },
   desc: { note: "Mô tả chỗ ở, tối đa 255 ký tự.", example: "Phòng sạch sẽ, thoáng mát." },
   street: { note: "Nhập số nhà và tên đường.", example: "123 đường 3/2" },
@@ -220,6 +221,9 @@ const defaults = () => ({
 });
 const draft = reactive(defaults());
 const moneyFields = new Set(['price', 'perPerson', 'electric', 'water', 'internet', 'deposit']);
+watch(() => [draft.electric, draft.water, draft.internet], () => {
+  for (const key of ['electric', 'water', 'internet']) updateUtilityPriceError(errors, key, draft[key]);
+});
 function updatePositiveNumber(key, event) {
   const value = event.target.value;
   draft[key] = value === '' ? '' : Math.min(999999999, Math.max(1, Number(value)));
@@ -512,6 +516,10 @@ function validate() {
   Object.keys(errors).forEach((k) => delete errors[k]);
   if (step.value === 1) {
     for (const [key, label, type, required] of fields.value) {
+      if (key === "title" && draft.title.trim().length < 15) {
+        errors.title = "Tiêu đề phải có ít nhất 15 ký tự.";
+        continue;
+      }
       if (required) {
         const err = validateField(key, draft[key]);
         if (err) errors[key] = err;
@@ -521,6 +529,8 @@ function validate() {
         (!Number.isFinite(Number(draft[key])) || Number(draft[key]) < 0)
       )
         errors[key] = "Giá trị không được âm.";
+      const priceError = utilityPriceError(key, draft[key]);
+      if (priceError) errors[key] = priceError;
     }
   }
   if (step.value === 2) {
@@ -830,6 +840,7 @@ function locate() {
               @keydown="type === 'date' && preventDateTyping($event)"
               @beforeinput="type === 'date' && $event.preventDefault()"
               :maxlength="type === 'text' ? 255 : undefined"
+              :minlength="key === 'title' ? 15 : undefined"
               :min="
                 type === 'date'
                   ? new Date().toLocaleDateString('en-CA')
@@ -839,7 +850,7 @@ function locate() {
                 placeholder || (type === 'number' ? 'Nhập giá trị' : 'Nhập thông tin')
               "
               :aria-invalid="!!errors[key]"
-            /><small v-if="activeFieldHint === key && fieldHints[key] && !errors[key]" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ fieldHints[key].note }}<template v-if="fieldHints[key].example"> · Ví dụ: {{ fieldHints[key].example }}</template></small><small v-if="key === 'curfew'" class="muted">Để trống nếu giờ giấc tự do.</small><small class="error" v-if="errors[key]">{{ errors[key] }}</small></component
+            /><small v-if="activeFieldHint === key && fieldHints[key] && !errors[key]" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ fieldHints[key].note }}<template v-if="fieldHints[key].example"> · Ví dụ: {{ key === 'title' && rental ? 'Phòng có gác gần Đại học Cần Thơ' : fieldHints[key].example }}</template></small><small v-if="key === 'curfew'" class="muted">Để trống nếu giờ giấc tự do.</small><small class="error" v-if="errors[key]">{{ errors[key] }}</small></component
           ><label class="field span-two col-span-full" @focusin="showFieldHint('desc')" @focusout="hideFieldHint($event, 'desc')"
             ><span>Mô tả chi tiết</span
             ><textarea

@@ -7,10 +7,13 @@ import {people,money} from '../data'
 import {roommateDirectory,loadRoommates} from '../roommates'
 import {schools,priceRanges} from '../search-filters'
 import {state} from '../store'
+import universities from '../../data/university.json'
+import {scoreRoommate,isAvailableRoommate} from '../matching-score'
 
 const defaults=()=>({locationMode:'place',school:'',district:'',price:'',gender:'',amenities:[],nearby:[],habits:[]})
 const router=useRouter(),route=useRoute()
 const started=ref(!!route.query.start),preferences=ref(defaults()),notice=ref(''),stage=ref(null)
+const listOpen=ref(false),selectedCandidateId=ref(null)
 const history=ref([])
 const restoredId=ref(null)
 
@@ -24,7 +27,7 @@ watch(started,(val)=>{
 },{immediate:true})
 
 onMounted(()=>{
- loadRoommates().catch(()=>{})
+ loadRoommates().catch(()=>{ notice.value='Không tải được danh sách bài ghép trọ. Vui lòng thử lại.' })
 })
 
 onUnmounted(()=>{
@@ -34,10 +37,13 @@ onUnmounted(()=>{
 })
 
 const normalizeSchool=name=>(name||'').replace(/^Trường\s+/i,'').trim().toLowerCase()
+const acceptsGender=(preferred,actual)=>!preferred||preferred==='Tất cả'||!actual||actual==='Tất cả'||preferred===actual
 
 function matchesFilters(p){
  const f=preferences.value,school=schools.find(s=>s.id===f.school),priceRange=f.price?priceRanges.find(r=>r.id===f.price):null,priceValue=Number(p.price)
  return (
+  (!state.user||state.user.role!=='student'||p.accountId!==state.user.id&&p.ownerId!==state.user.id)&&
+  (!state.user||state.user.role!=='student'||acceptsGender(p.preferredGender,state.profile.gender))&&
   (!f.district||p.district===f.district)&&
   (!f.school||normalizeSchool(p.school)===normalizeSchool(school?.name))&&
   (!priceRange||(Number.isFinite(priceValue)&&priceValue>=priceRange.min&&priceValue<priceRange.max))&&
@@ -57,6 +63,8 @@ function toCandidate(post){
   id:post.id,
   postId:post.id,
   isLive:true,
+  ownerId:post.ownerId||'',
+  accountId:post.ownerId||'',
   studentCode:post.studentCode||'',
   status:post.status||'Còn phòng',
   title:post.title||'',
@@ -66,8 +74,16 @@ function toCandidate(post){
   age:post.age||20,
   school:post.school||post.ownerSchool||'Đại học Cần Thơ',
   major:post.major||'Sinh viên',
-  gender:post.ownerGender||post.gender||'Tất cả',
+  gender:post.ownerGender||'Tất cả',
+  preferredGender:post.gender||'Tất cả',
   price:Number(post.perPerson||post.price||0),
+  latitude:post.latitude,
+  longitude:post.longitude,
+  moveIn:post.moveIn||'',
+  postedAt:post.postedAt||'',
+  expiresAt:post.expiresAt||'',
+  vacancies:post.people??post.vacancies??1,
+  ownerSchool:post.ownerSchool||'',
   district:post.district||'Ninh Kiều',
   address:post.address||'',
   hobbies:post.habits||'',
@@ -81,15 +97,46 @@ function toCandidate(post){
 }
 
 const allPeople=computed(()=>{
+ const now=Date.now()
  const live=roommateDirectory.posts
-  .filter(post=>post.status==='Còn phòng'&&!seededRoommatePostIds.has(post.id))
+  .filter(post=>isAvailableRoommate(post,now)&&!seededRoommatePostIds.has(post.id)&&(!state.user||post.ownerId!==state.user.id))
   .sort((a,b)=>String(b.postedAt||'').localeCompare(String(a.postedAt||'')))
   .map(toCandidate)
+ // Keep the bundled sample cards for the student-project demo; lifecycle checks apply to API posts.
  return [...live,...people.filter(p=>Boolean(p.roommatePostId))]
 })
 
 const matchingPeople=computed(()=>allPeople.value.filter(matchesFilters))
-const matchingIds=computed(()=>new Set(matchingPeople.value.map(p=>p.id)))
+const seeker=computed(()=>{
+ const user=state.user?.role==='student'?people.find(person=>person.accountId===state.user.id):null
+ const ownPost=user||roommateDirectory.posts.find(post=>state.user?.role==='student'&&post.ownerId===state.user.id)
+ const own=ownPost&&ownPost.isLive?toCandidate(ownPost):ownPost
+ const preference=ownPost?.preference||{}
+ const schoolName=state.profile.school||own?.ownerSchool||''
+ const selectedSchool=schools.find(item=>item.id===preferences.value.school)
+ const targetName=selectedSchool?.name||schoolName
+ const targetSchool=universities.find(item=>normalizeSchool(item.university_name)===normalizeSchool(targetName))
+ const lifestyles=[...(own?.lifestyles||[])];
+ if(preference.personality_type)lifestyles.push(preference.personality_type)
+ if(preference.smoking_tolerance===0)lifestyles.push('Không hút thuốc')
+ if(preference.pet_tolerance===1)lifestyles.push('Nuôi thú cưng')
+ return {
+  gender:state.profile.gender||own?.gender||'',
+  school:schoolName,
+  major:state.profile.major||own?.major||'',
+  lifestyles:[...new Set(lifestyles)],
+  moveIn:preference.target_move_in_date||own?.moveIn||'',
+  maxDistance:preference.max_distance_to_school||5,
+  targetSchool:targetSchool?{latitude:targetSchool.uni_latitude,longitude:targetSchool.uni_longitude}:null,
+ }
+})
+const rankedPeople=computed(()=>{
+ const priceRange=priceRanges.find(range=>range.id===preferences.value.price)
+ return matchingPeople.value
+  .map((person,index)=>({...person,...scoreRoommate(person,seeker.value,{priceRange,targetSchool:seeker.value.targetSchool,maxDistance:seeker.value.maxDistance}),index}))
+  .sort((a,b)=>b.finalScore-a.finalScore||a.index-b.index)
+})
+const matchingIds=computed(()=>new Set(rankedPeople.value.map(p=>p.id)))
 
 // Keep history ordered across mounts and ignore passed IDs that cannot be restored under current filters.
 const restorablePassed=computed(()=>{
@@ -112,7 +159,7 @@ watch(matchingIds,(ids)=>{
 })
 
 const candidates=computed(()=>{
- const filtered=matchingPeople.value.filter(p=>!state.passed.includes(p.id))
+ const filtered=rankedPeople.value.filter(p=>!state.passed.includes(p.id)&&!state.likes.includes(p.id))
  if(restoredId.value){
   const idx=filtered.findIndex(p=>p.id===restoredId.value)
   if(idx>0){
@@ -123,8 +170,12 @@ const candidates=computed(()=>{
  return filtered
 })
 
-const current=computed(()=>candidates.value[0])
+const current=computed(()=>rankedPeople.value.find(person=>person.id===selectedCandidateId.value)||candidates.value[0])
 const canGoBack=computed(()=>restorablePassed.value.length>0)
+
+function selectCandidate(person){
+ selectedCandidateId.value=person.id
+}
 
 function preserveScroll(action){
  const scrollY=window.scrollY||document.documentElement.scrollTop||0
@@ -138,6 +189,7 @@ function skip(){
  if(!current.value)return
  const id=current.value.id
  preserveScroll(()=>{
+  selectedCandidateId.value=null
   restoredId.value=null
   const hIdx=history.value.lastIndexOf(id)
   if(hIdx>=0)history.value.splice(hIdx,1)
@@ -363,6 +415,12 @@ function restart(){
 }
 
 async function begin(){
+ try {
+  await loadRoommates()
+ } catch {
+  notice.value='Không tải được danh sách bài ghép trọ. Vui lòng thử lại.'
+  return
+ }
  started.value=true
  notice.value=''
  if(!route.query.start){
@@ -375,6 +433,7 @@ async function begin(){
    behavior: prefersReduced ? 'instant' : 'smooth',
    block: 'start'
   })
+  stage.value?.focus({preventScroll:true})
  })
 }
 </script>
@@ -396,7 +455,7 @@ async function begin(){
         v-model="preferences"
         :class="{ 'mobile-filter-hidden': started }"
         @start="begin"
-        @reset="resetToStart"
+          @reset="resetFilters"
       />
 
       <section ref="stage" class="match-stage" aria-label="Kết quả ghép trọ" tabindex="-1">
@@ -416,6 +475,17 @@ async function begin(){
           >
             <Icon name="reset" :size="16" />
             <span>Tùy chỉnh lại bộ lọc</span>
+          </button>
+          <button
+            type="button"
+            class="match-list-toggle"
+            :aria-expanded="listOpen"
+            aria-controls="match-candidate-list"
+            @click="listOpen = !listOpen"
+          >
+            <Icon name="users" :size="17" />
+            <span>Danh sách</span>
+            <span class="match-list-count">{{ candidates.length }}</span>
           </button>
         </div>
 
@@ -452,6 +522,10 @@ async function begin(){
                 @dragstart.prevent
               >
               <span class="badge"><Icon name="shield" :size="13" />{{ current.isLive ? 'Tìm bạn ở ghép' : 'Hồ sơ mẫu' }}</span>
+              <div class="match-score" :aria-label="`Độ hợp ${current.finalScore}%, hợp phòng ${current.roomScore}%, hợp người ${current.humanScore}%`">
+                <strong>Độ hợp: {{ current.finalScore }}%</strong>
+                <span>Hợp phòng {{ current.roomScore }}% · Hợp người {{ current.humanScore }}%</span>
+              </div>
             </div>
             <div class="person-info">
               <div class="section-heading">
@@ -516,6 +590,41 @@ async function begin(){
         </div>
 
         <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+
+        <aside
+          v-if="listOpen"
+          id="match-candidate-list"
+          class="match-list-panel"
+          aria-label="Danh sách bài ghép trọ phù hợp"
+        >
+          <div class="match-list-header">
+            <div>
+              <strong>Danh sách ghép trọ</strong>
+              <span>{{ rankedPeople.length }} bài phù hợp</span>
+            </div>
+            <button type="button" class="match-list-close" aria-label="Đóng danh sách" @click="listOpen = false">
+              <Icon name="close" :size="18" />
+            </button>
+          </div>
+          <div v-if="rankedPeople.length" class="match-list-items">
+            <button
+              v-for="person in rankedPeople"
+              :key="person.id"
+              type="button"
+              class="match-list-item"
+              :class="{ active: current?.id === person.id }"
+              @click="selectCandidate(person)"
+            >
+              <img :src="person.image || '/illustrations/room-1.svg'" :alt="''" loading="lazy">
+              <span class="match-list-item-copy">
+                <strong>{{ person.title || ('Tìm bạn ở ghép tại ' + person.district) }}</strong>
+                <span>{{ person.district }}, Cần Thơ · {{ money(person.price) }}/người/tháng</span>
+              </span>
+              <span class="match-list-item-score">{{ person.finalScore }}%</span>
+            </button>
+          </div>
+          <p v-else class="match-list-empty">Hiện không có bài ghép trọ phù hợp.</p>
+        </aside>
       </section>
     </div>
   </div>
@@ -559,7 +668,12 @@ async function begin(){
   text-align: center;
 }
 .match-stage-top-started {
-  display: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+  text-align: left;
 }
 .reset-start-btn {
   display: none;
@@ -628,8 +742,10 @@ async function begin(){
   cursor: grabbing;
 }
 .person-portrait {
+  position: relative;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 .person-portrait img {
   pointer-events: none;
@@ -748,6 +864,142 @@ async function begin(){
   gap: 36px;
   margin: 28px auto 0;
 }
+.match-score {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid #d9e6dc;
+  border-radius: 10px;
+  background: #f0f7f1;
+  color: #345c4a;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.match-score strong { font-size: 12px; }
+.match-score span { color: #5c7066; }
+.match-list-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #d5dad1;
+  border-radius: 999px;
+  background: #fff;
+  color: #27484a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.match-list-toggle:hover { background: #fff7e5; border-color: #e6bd58; }
+.match-list-toggle:focus-visible,
+.match-list-close:focus-visible,
+.match-list-item:focus-visible { outline: 3px solid #8fc8cf; outline-offset: 2px; }
+.match-list-count {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff0cb;
+  color: #513d08;
+  font-size: 11px;
+}
+.match-list-panel {
+  position: fixed;
+  z-index: 50;
+  top: 76px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 40px));
+  max-height: calc(100dvh - 96px);
+  overflow: hidden;
+  border: 1px solid #ded9cb;
+  border-radius: 18px;
+  background: #fffefa;
+  box-shadow: 0 18px 50px rgba(32, 39, 35, .2);
+}
+.match-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid #e8e4d9;
+}
+.match-list-header > div,
+.match-list-item-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.match-list-header strong { font-size: 15px; }
+.match-list-header span { color: #667579; font-size: 12px; }
+.match-list-close {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #ded9cb;
+  border-radius: 50%;
+  background: #fff;
+  color: #35484a;
+  cursor: pointer;
+}
+.match-list-items { overflow-y: auto; overscroll-behavior: contain; }
+.match-list-item {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 88px;
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid #eeeae1;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.match-list-item:hover,
+.match-list-item.active { background: #fff7e5; }
+.match-list-item img {
+  width: 66px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #eee9db;
+}
+.match-list-item-copy strong,
+.match-list-item-copy > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.match-list-item-copy strong { font-size: 13px; }
+.match-list-item-copy > span { color: #647579; font-size: 11px; }
+.match-list-item-score {
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: #eaf3ec;
+  color: #345c4a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.match-list-empty { margin: 0; padding: 20px 16px; color: #647579; font-size: 13px; }
 .match-action {
   display: inline-flex;
   align-items: center;
@@ -855,18 +1107,19 @@ async function begin(){
   .match-stage-top,
   .match-stage-top-started {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
+    justify-content: space-between;
     gap: 14px;
     margin-bottom: 20px;
-    text-align: center;
+    text-align: left;
   }
   .reset-start-btn {
     display: inline-flex;
-    align-self: center;
+    align-self: auto;
     min-height: 44px;
     padding: 10px 18px;
-    margin: 0 auto;
+    margin: 0 auto 0 0;
   }
   .match-layout {
     display: grid;
@@ -877,6 +1130,12 @@ async function begin(){
     padding: 10px 0;
     scroll-margin-top: 20px;
     min-height: 540px;
+  }
+  .match-list-panel {
+    top: 68px;
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 80px);
   }
 }
 @media (max-width: 600px) {

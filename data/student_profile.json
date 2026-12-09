@@ -198,5 +198,25 @@
     "academic_year": null,
     "student_verified_at": null,
     "university_id": "UNI000001"
+  },
+  {
+    "account_id": "63b1274d-9f79-4ea9-9258-a4b0f14aa0c3",
+    "student_code": "7921888b-7cdb-422d-a8b4-b75666f1defd",
+    "major": "",
+    "gender": "Nữ",
+    "date_of_birth": null,
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
+  },
+  {
+    "account_id": "f1ad4ff5-30d7-42a0-92cc-5c9c27653bdd",
+    "student_code": "821369c7-1961-4d92-ae27-6a1ce1d1964d",
+    "major": "",
+    "gender": "Nữ",
+    "date_of_birth": null,
+    "academic_year": null,
+    "student_verified_at": null,
+    "university_id": "UNI000001"
   }
 ]

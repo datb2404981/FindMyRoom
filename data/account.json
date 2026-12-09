@@ -586,5 +586,33 @@
     "is_active": true,
     "provider": "local",
     "created_at": "2026-12-06T09:53:23.446Z"
+  },
+  {
+    "account_id": "63b1274d-9f79-4ea9-9258-a4b0f14aa0c3",
+    "full_name": "Nguyễn Minh Thư",
+    "email": "minhthu123123@gmail.com",
+    "password": "scrypt:78995dd7184720252450a35d0f595480:7ebf91fa055772906a3eb11529c2181c0ca99a55627d8a724951cad38f6fda0f27a097e6252cfd2d4c69d0c247d214eee8c2b01c02e7c70b41e7b0233b95b628",
+    "phone": "0912345678",
+    "avatar_url": null,
+    "role": "student",
+    "zalo_phone": "0912345678",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-08T10:58:57.873Z"
+  },
+  {
+    "account_id": "f1ad4ff5-30d7-42a0-92cc-5c9c27653bdd",
+    "full_name": "Nguyễn Ngọc Anh",
+    "email": "ngocanh123123@gmail.com",
+    "password": "scrypt:6cce4ef0f33ca4fce35ad19e65322181:e576f7c3a1f1bbdafd1c46b9201898a9960b18e4bb3ee3f6fd664f7bde8b7880036a6646a32b46f593fffc0f05d075ccdda3543ab98578b144d7c37c90261eb5",
+    "phone": "0912345678",
+    "avatar_url": null,
+    "role": "student",
+    "zalo_phone": "0912345678",
+    "zalo_url": null,
+    "is_active": true,
+    "provider": "local",
+    "created_at": "2026-12-08T11:40:55.430Z"
   }
 ]

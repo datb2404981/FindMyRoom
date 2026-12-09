@@ -4,6 +4,7 @@ async function startMatch(page) {
   await page.goto('/#/ghep-tro')
   await page.getByRole('button', { name: 'Bắt đầu ghép trọ', exact: true }).click()
   await expect(page.locator('.person-card')).toBeVisible()
+  await expect(page.locator('.match-score')).toContainText('Độ hợp:')
 }
 
 test('back button and right-swipe restore the previous swiped-past profile in a single action', async ({ page }) => {
@@ -43,6 +44,26 @@ test('back button and right-swipe restore the previous swiped-past profile in a 
   await page.mouse.move(cx2 + 80, cy2, { steps: 6 })
   await page.mouse.up()
   await expect(page.locator('.person-card')).toContainText('Lam Thư')
+})
+
+test('candidate list stays open and keeps entries while selecting and passing profiles', async ({ page }) => {
+  await startMatch(page)
+  await page.locator('.match-list-toggle').click()
+  const panel = page.locator('.match-list-panel')
+  const items = panel.locator('.match-list-item')
+  await expect(panel).toBeVisible()
+  const initialCount = await items.count()
+  expect(initialCount).toBeGreaterThan(1)
+
+  const selectedTitle = await items.nth(1).locator('.match-list-item-copy strong').textContent()
+  await items.nth(1).click()
+  await expect(panel).toBeVisible()
+  await expect(page.locator('.person-card')).toContainText(selectedTitle.trim())
+
+  await page.locator('.match-action.pass').click()
+  await expect(panel).toBeVisible()
+  await expect(items).toHaveCount(initialCount)
+  await expect(items.nth(1).locator('.match-list-item-copy strong')).toHaveText(selectedTitle.trim())
 })
 
 test('back button restores a matching passed profile in one click even after filter changes', async ({ page }) => {

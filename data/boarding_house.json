@@ -106,5 +106,14 @@
     "house_latitude": null,
     "house_longitude": null,
     "rules": "không làm ồn sau 23h đêm"
+  },
+  {
+    "boarding_house_id": "house-1796743010690",
+    "account_id": "dea0864b-d7f2-4bde-90ab-907ab7baf412",
+    "house_name": "Nhà trọ Phúc An",
+    "house_address": "101, Tân An, Cần Thơ",
+    "house_latitude": null,
+    "house_longitude": null,
+    "rules": "1. Không giờ giới nghiêm\n2. Nam nữ ở cùng\n3. Người thân ở lại qua đêm"
   }
 ]

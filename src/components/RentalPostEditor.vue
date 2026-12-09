@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import AppDropdown from './AppDropdown.vue'
 import MoneyInput from './MoneyInput.vue'
@@ -9,6 +9,7 @@ import { rentalStatuses as statuses, rentalStatus } from '../rental-status'
 import { optimizeStoredPhoto } from '../image-storage'
 import universities from '../../data/university.json'
 import { houseDirectory, loadHouses } from '../houses'
+import { utilityPriceError, updateUtilityPriceError } from '../../utility-prices.js'
 
 const props = defineProps({ post: { type: Object, required: true }, saveError: { type: String, default: '' }, saving: { type: Boolean, default: false } })
 const emit = defineEmits(['close', 'save'])
@@ -32,12 +33,15 @@ function selectRoommateHouse(id) {
   if (house) Object.assign(form, { address: house.address, street: house.street || house.address, ward: house.ward, city: house.city, latitude: house.latitude, longitude: house.longitude })
 }
 const tab = ref('general'), errors = reactive({}), uploading = ref(false), imageError = ref('')
+watch(() => [form.electric, form.water, form.internet], () => {
+  for (const key of ['electric', 'water', 'internet']) updateUtilityPriceError(errors, key, form[key])
+})
 const activeHint = ref('')
 const fieldHints = {
-  title: 'Tối đa 255 ký tự.', moveIn: 'Không chọn ngày trong quá khứ.',
+  title: 'Nhập từ 15 đến 255 ký tự.', moveIn: 'Không chọn ngày trong quá khứ.',
   people: 'Nhập số từ 1 trở lên.', area: 'Nhập diện tích phòng, tối thiểu 1 m².',
   price: 'Nhập tiền thuê phòng.', perPerson: 'Nhập tiền trọ mỗi người.',
-  electric: 'Nhập giá điện.', water: 'Nhập giá nước.', internet: 'Không bắt buộc; nhập tiền internet.', deposit: 'Không bắt buộc; nhập tiền cọc.',
+  electric: '1.000–6.000đ/kWh; ví dụ 3.000đ.', water: '1.000–25.000đ/m³; ví dụ 18.000đ.', internet: '1.000–150.000đ/tháng; để trống hoặc nhập 0 nếu miễn phí.', deposit: 'Không bắt buộc; nhập tiền cọc.',
   other: 'Mô tả khoản phí khác, tối đa 255 ký tự.', desc: 'Mô tả phòng, tối đa 255 ký tự.',
   habits: 'Nêu thói quen hoặc mong muốn ở bạn cùng phòng.', address: 'Nhập số nhà, tên đường và khu vực.',
 }
@@ -112,7 +116,7 @@ async function addPhotos(event) {
 async function save() {
   if (uploading.value || props.saving) return
   Object.keys(errors).forEach(key => delete errors[key])
-  if (!form.title?.trim()) errors.title = 'Vui lòng nhập tiêu đề bài đăng.'
+  if ((form.title || '').trim().length < 15) errors.title = 'Tiêu đề phải có ít nhất 15 ký tự.'
   if (!roommate && !form.houseId) errors.houseId = 'Vui lòng chọn nhà trọ.'
   if (roommate && form.houseId && !houseDirectory.houses.some(house => house.id === form.houseId && house.status === 'Đang hoạt động')) errors.houseId = 'Vui lòng chọn lại nhà trọ trong danh sách của chủ trọ.'
   if (roommate && !form.address?.trim()) errors.address = 'Vui lòng nhập địa chỉ.'
@@ -122,6 +126,8 @@ async function save() {
     const missing = form[key] === '' || form[key] == null
     if ((required && missing) || (!missing && (!Number.isFinite(Number(form[key])) || Number(form[key]) < min))) errors[key] = `Vui lòng nhập số từ ${min} trở lên.`
     if (!missing && ['area', 'count', 'people'].includes(key) && !Number.isInteger(Number(form[key]))) errors[key] = 'Vui lòng nhập số nguyên.'
+    const priceError = utilityPriceError(key, form[key])
+    if (priceError) errors[key] = priceError
   }
   const errorKeys = Object.keys(errors)
   if (errorKeys.length) {
@@ -182,7 +188,7 @@ async function save() {
           </header>
           <form id="rental-edit-form" class="editor-content" novalidate @submit.prevent="save">
             <div v-show="tab === 'general'" data-tab="general" class="editor-grid">
-              <label class="field title-field" @focusin="showHint('title')" @focusout="hideHint($event, 'title')"><span>Tiêu đề bài đăng *</span><input v-model="form.title" aria-label="Tiêu đề bài đăng *" maxlength="255" :aria-invalid="!!errors.title"><small v-if="errors.title" class="error">{{ errors.title }}</small><small v-else-if="activeHint === 'title'" class="field-input-hint">Lưu ý: {{ fieldHints.title }}</small></label>
+              <label class="field title-field" @focusin="showHint('title')" @focusout="hideHint($event, 'title')"><span>Tiêu đề bài đăng *</span><input v-model="form.title" aria-label="Tiêu đề bài đăng *" minlength="15" maxlength="255" :aria-invalid="!!errors.title"><small v-if="errors.title" class="error">{{ errors.title }}</small><small v-else-if="activeHint === 'title'" class="field-input-hint">Lưu ý: {{ fieldHints.title }}</small></label>
               <div class="field status-field"><span>Trạng thái</span><AppDropdown v-model="form.status" label="Trạng thái" :options="statuses" /></div>
               <template v-if="roommate">
                 <div class="field"><span>Đối tượng (nam/nữ) *</span><AppDropdown v-model="form.gender" label="Đối tượng (nam/nữ) *" :options="['Tất cả', 'Nam', 'Nữ']" :invalid="!!errors.gender"/><small v-if="errors.gender" class="error">{{ errors.gender }}</small></div>

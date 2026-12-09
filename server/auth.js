@@ -10,6 +10,7 @@ import { roommateStore } from './roommates.js'
 import { readStudentProfile, updateStudentProfile } from './student-profile.js'
 import { ensureLandlord, readLandlordProfile, updateLandlordProfile } from './landlord-profile.js'
 import { jsonCollection, houseFields, rentalFields } from './json-collection.js'
+import { utilityPriceError } from '../utility-prices.js'
 
 const scrypt = promisify(scryptCallback)
 const defaultAccountsFile = fileURLToPath(new URL('../data/account.json', import.meta.url))
@@ -281,10 +282,12 @@ export function createAuthMiddleware({
           if (body[field] != null && (typeof body[field] !== 'string' || body[field].length > (['title', 'desc', 'other', 'street'].includes(field) ? 255 : 10000))) throw fail(400, 'Thông tin bài đăng không hợp lệ.')
           post[field] = body[field] || ''
         }
-        if (!post.title.trim()) throw fail(400, 'Vui lòng nhập tiêu đề bài đăng.')
+        if (post.title.trim().length < 15) throw fail(400, 'Tiêu đề phải có từ 15 đến 255 ký tự.')
         for (const field of ['price', 'area', 'people', 'count', 'electric', 'water', 'internet', 'deposit']) {
           post[field] = Number(body[field] || 0)
           if (!Number.isFinite(post[field]) || post[field] < 0 || post[field] > (['area', 'people', 'count'].includes(field) ? 999999999 : 999999999000) || (['price', 'area', 'people'].includes(field) && post[field] === 0) || (['people', 'count'].includes(field) && !Number.isInteger(post[field]))) throw fail(400, 'Giá, diện tích và số lượng không hợp lệ.')
+          const priceError = utilityPriceError(field, post[field])
+          if (priceError) throw fail(400, priceError)
         }
         for (const [field, limit] of [['latitude', 90], ['longitude', 180]]) {
           post[field] = body[field] == null ? null : Number(body[field])

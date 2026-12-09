@@ -354,5 +354,41 @@
   {
     "roommate_post_id": "post-1796551578327",
     "amenity_id": "AM00000022"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "AM00000003"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "AM00000001"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "AM00000002"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "AM00000008"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "85f4c808-33ba-4f0e-9507-54c03c84f9e1"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "e03bd9e1-0184-4b9b-b3a5-0731976627e5"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "AM00000021"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "d1b34cfe-dfd5-4830-a060-51f0ba13e216"
+  },
+  {
+    "roommate_post_id": "post-1796729851445",
+    "amenity_id": "AM00000022"
   }
 ]

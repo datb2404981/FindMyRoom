@@ -81,7 +81,7 @@ test('failed storage leaves the modal open and the existing post unchanged', asy
   const originalTitle = await card.locator('h3').innerText()
   await card.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Tiêu đề bài đăng *', { exact: true }).fill('Chưa thể lưu')
+  await dialog.getByLabel('Tiêu đề bài đăng *', { exact: true }).fill('Tiêu đề chưa thể lưu')
   await page.evaluate(() => {
     const original = Storage.prototype.setItem
     Storage.prototype.setItem = function (key, value) {

@@ -1,5 +1,6 @@
 import { ensureStudent } from './student-profile.js'
 import { jsonCollection, roommateFields, readRows } from './json-collection.js'
+import { utilityPriceError } from '../utility-prices.js'
 
 const fail = (status, message) => Object.assign(new Error(message), { status })
 function ageFromBirth(birth) {
@@ -61,12 +62,15 @@ export function roommateStore({ file, imagesFile, linksFile, catalogFile, studen
       if (body[key] != null && (typeof body[key] !== 'string' || body[key].length > (['title', 'desc', 'other', 'habits'].includes(key) ? 255 : 10000))) throw fail(400, 'Thông tin bài đăng không hợp lệ.')
       post[key] = body[key] || ''
     }
-    if (!post.title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(post.moveIn) || !Number.isFinite(Date.parse(post.moveIn))) throw fail(400, 'Vui lòng nhập tiêu đề và ngày chuyển vào hợp lệ.')
+    if (post.title.trim().length < 15) throw fail(400, 'Tiêu đề phải có từ 15 đến 255 ký tự.')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(post.moveIn) || !Number.isFinite(Date.parse(post.moveIn))) throw fail(400, 'Vui lòng nhập ngày chuyển vào hợp lệ.')
     post.gender = body.gender || 'Tất cả'
     if (!['Tất cả', 'Nam', 'Nữ'].includes(post.gender)) throw fail(400, 'Đối tượng không hợp lệ.')
     for (const key of ['price', 'electric', 'water', 'internet', 'people']) {
       post[key] = Number(body[key] || 0)
       if (!Number.isFinite(post[key]) || post[key] < 0 || post[key] > (key === 'people' ? 999999999 : 999999999000) || (['price', 'people'].includes(key) && !post[key]) || (key === 'people' && !Number.isInteger(post[key]))) throw fail(400, 'Giá và số người không hợp lệ.')
+      const priceError = utilityPriceError(key, post[key])
+      if (priceError) throw fail(400, priceError)
     }
     post.area = body.area == null || body.area === '' ? null : Number(body.area)
     if (post.area != null && (!Number.isFinite(post.area) || post.area <= 0 || post.area > 999999999)) throw fail(400, 'Diện tích không hợp lệ.')

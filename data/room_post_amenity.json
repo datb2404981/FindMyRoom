@@ -472,26 +472,6 @@
     "amenity_id": "AM00000020"
   },
   {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "AM00000014"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "e03bd9e1-0184-4b9b-b3a5-0731976627e5"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "AM00000018"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "d1b34cfe-dfd5-4830-a060-51f0ba13e216"
-  },
-  {
-    "room_post_id": "post-1796129166363",
-    "amenity_id": "AM00000023"
-  },
-  {
     "room_post_id": "post-1794734711146",
     "amenity_id": "AM00000018"
   },
@@ -509,6 +489,46 @@
   },
   {
     "room_post_id": "post-1796548692551",
+    "amenity_id": "d1b34cfe-dfd5-4830-a060-51f0ba13e216"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000008"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000012"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000002"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000009"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000003"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000001"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000011"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "6406a3a2-f4fd-45e5-958b-ce0033f976be"
+  },
+  {
+    "room_post_id": "post-1796743630320",
+    "amenity_id": "AM00000020"
+  },
+  {
+    "room_post_id": "post-1796743630320",
     "amenity_id": "d1b34cfe-dfd5-4830-a060-51f0ba13e216"
   }
 ]

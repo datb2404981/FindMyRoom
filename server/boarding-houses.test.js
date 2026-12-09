@@ -52,12 +52,17 @@ test('house directory persists landlord houses and enforces ownership', async t 
   assert.equal((await afterRestart('/api/boarding-houses')).data.houses[0].name, body.name)
   assert.equal((await request('/api/boarding-houses/house-test', 'PUT', { ...body, name: 'Tên đã sửa' }, users[0].cookie)).status, 200)
   assert.equal((await request('/api/boarding-houses', 'GET', undefined, users[2].cookie)).data.houses[0].name, 'Tên đã sửa')
-  const rental = { title: 'New rental', houseId: 'house-test', status: 'Còn phòng', price: 2000000, area: 25, people: 2, count: 3, images: ['/illustrations/room-1.svg'], amenities: ['Wifi'], ownerId: users[1].data.user.id }
+  const rental = { title: 'New rental room', houseId: 'house-test', status: 'Còn phòng', price: 2000000, area: 25, people: 2, count: 3, electric: 3500, water: 18000, internet: 100000, images: ['/illustrations/room-1.svg'], amenities: ['Wifi'], ownerId: users[1].data.user.id }
   assert.equal((await request('/api/rentals/new-rental', 'PUT', rental)).status, 401)
   assert.equal((await request('/api/rentals/new-rental', 'PUT', rental, users[2].cookie)).status, 403)
   assert.equal((await request('/api/rentals/new-rental', 'PUT', rental, users[1].cookie)).status, 400)
+  assert.equal((await request('/api/rentals/new-rental', 'PUT', { ...rental, title: 'Tìm bạn' }, users[0].cookie)).status, 400)
   const savedRental = await request('/api/rentals/new-rental', 'PUT', rental, users[0].cookie)
   assert.equal(savedRental.status, 200)
+  for (const invalid of [{ electric: 500 }, { electric: 6001 }, { water: 500 }, { water: 25001 }, { internet: 500 }, { internet: 150001 }]) {
+    assert.equal((await request('/api/rentals/new-rental', 'PUT', { ...rental, ...invalid }, users[0].cookie)).status, 400)
+  }
+  assert.equal((await request('/api/rentals/new-rental', 'PUT', { ...rental, electric: 1000, water: 25000, internet: 0 }, users[0].cookie)).status, 200)
   assert.equal(savedRental.data.post.ownerId, users[0].data.user.id)
   const rawHouses = JSON.parse(await readFile(housesFile, 'utf8'))
   assert.deepEqual(rawHouses.find(house => house.boarding_house_id === seed.boarding_house_id), seed)
@@ -86,10 +91,15 @@ test('house directory persists landlord houses and enforces ownership', async t 
   assert.deepEqual(JSON.parse(await readFile(join(directory, 'rentals-images.json'), 'utf8')), [])
   assert.equal((await request('/api/boarding-houses/house-test', 'DELETE', undefined, users[0].cookie)).status, 200)
   assert.deepEqual((await request('/api/boarding-houses')).data.houses, [])
-  const roommate = { title: 'Shared roommate', status: 'Còn phòng', address: '123 Cần Thơ', price: 2000000, area: 25, people: 1, gender: 'Tất cả', moveIn: '2027-12-01', images: ['/illustrations/room-1.svg'], nearby: ['Nhà thuốc'], school: 'Đại học Cần Thơ' }
+  const roommate = { title: 'Shared roommate', status: 'Còn phòng', address: '123 Cần Thơ', price: 2000000, area: 25, people: 1, electric: 3500, water: 18000, internet: 0, gender: 'Tất cả', moveIn: '2027-12-01', images: ['/illustrations/room-1.svg'], nearby: ['Nhà thuốc'], school: 'Đại học Cần Thơ' }
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', roommate, users[0].cookie)).status, 403)
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', { ...roommate, area: 0 }, users[2].cookie)).status, 400)
+  assert.equal((await request('/api/roommates/new-roommate', 'PUT', { ...roommate, title: 'Tìm bạn' }, users[2].cookie)).status, 400)
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', roommate, users[2].cookie)).status, 200)
+  for (const invalid of [{ electric: 500 }, { electric: 6001 }, { water: 500 }, { water: 25001 }, { internet: 500 }, { internet: 150001 }]) {
+    assert.equal((await request('/api/roommates/new-roommate', 'PUT', { ...roommate, ...invalid }, users[2].cookie)).status, 400)
+  }
+  assert.equal((await request('/api/roommates/new-roommate', 'PUT', { ...roommate, electric: 1000, water: 25000, internet: 0 }, users[2].cookie)).status, 200)
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', roommate, users[3].cookie)).status, 403)
   const rawRoommate = JSON.parse(await readFile(join(directory, 'roommate_post.json'), 'utf8'))[0]
   assert.equal(rawRoommate.area, 25)
