@@ -10,7 +10,7 @@ import universities from "../../data/university.json";
 import { canThoUrbanWards } from "../data/can-tho-wards";
 import { amenities, nearby, lifestyles, money, boardingHouses } from "../data";
 import { state, validateField } from "../store";
-import { utilityPriceError, updateUtilityPriceError } from "../../utility-prices.js";
+import { utilityPriceError, updateUtilityPriceError, roommateRentError, updateRoommateRentError } from "../../utility-prices.js";
 import { rentalStatuses, rentalStatus } from '../rental-status'
 import { houseDirectory, loadHouses } from '../houses'
 import { saveRental } from '../rentals'
@@ -223,6 +223,9 @@ const draft = reactive(defaults());
 const moneyFields = new Set(['price', 'perPerson', 'electric', 'water', 'internet', 'deposit']);
 watch(() => [draft.electric, draft.water, draft.internet], () => {
   for (const key of ['electric', 'water', 'internet']) updateUtilityPriceError(errors, key, draft[key]);
+});
+watch(() => draft.price, value => {
+  if (!rental.value) updateRoommateRentError(errors, value);
 });
 function updatePositiveNumber(key, event) {
   const value = event.target.value;
@@ -529,7 +532,9 @@ function validate() {
         (!Number.isFinite(Number(draft[key])) || Number(draft[key]) < 0)
       )
         errors[key] = "Giá trị không được âm.";
-      const priceError = utilityPriceError(key, draft[key]);
+      const priceError = !rental.value && key === 'price'
+        ? roommateRentError(draft[key])
+        : utilityPriceError(key, draft[key]);
       if (priceError) errors[key] = priceError;
     }
   }
@@ -850,7 +855,7 @@ function locate() {
                 placeholder || (type === 'number' ? 'Nhập giá trị' : 'Nhập thông tin')
               "
               :aria-invalid="!!errors[key]"
-            /><small v-if="activeFieldHint === key && fieldHints[key] && !errors[key]" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ fieldHints[key].note }}<template v-if="fieldHints[key].example"> · Ví dụ: {{ key === 'title' && rental ? 'Phòng có gác gần Đại học Cần Thơ' : fieldHints[key].example }}</template></small><small v-if="key === 'curfew'" class="muted">Để trống nếu giờ giấc tự do.</small><small class="error" v-if="errors[key]">{{ errors[key] }}</small></component
+            /><small v-if="activeFieldHint === key && fieldHints[key] && !errors[key]" class="field-input-hint" role="status"><strong>Lưu ý:</strong> {{ key === 'price' && !rental ? 'Tiền trọ phải lớn hơn 200.000đ.' : fieldHints[key].note }}<template v-if="fieldHints[key].example"> · Ví dụ: {{ key === 'title' && rental ? 'Phòng có gác gần Đại học Cần Thơ' : fieldHints[key].example }}</template></small><small v-if="key === 'curfew'" class="muted">Để trống nếu giờ giấc tự do.</small><small class="error" v-if="errors[key]">{{ errors[key] }}</small></component
           ><label class="field span-two col-span-full" @focusin="showFieldHint('desc')" @focusout="hideFieldHint($event, 'desc')"
             ><span>Mô tả chi tiết</span
             ><textarea

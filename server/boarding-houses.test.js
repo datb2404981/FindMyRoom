@@ -94,6 +94,7 @@ test('house directory persists landlord houses and enforces ownership', async t 
   const roommate = { title: 'Shared roommate', status: 'Còn phòng', address: '123 Cần Thơ', price: 2000000, area: 25, people: 1, electric: 3500, water: 18000, internet: 0, gender: 'Tất cả', moveIn: '2027-12-01', images: ['/illustrations/room-1.svg'], nearby: ['Nhà thuốc'], school: 'Đại học Cần Thơ' }
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', roommate, users[0].cookie)).status, 403)
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', { ...roommate, area: 0 }, users[2].cookie)).status, 400)
+  assert.equal((await request('/api/roommates/new-roommate', 'PUT', { ...roommate, price: 200000 }, users[2].cookie)).status, 400)
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', { ...roommate, title: 'Tìm bạn' }, users[2].cookie)).status, 400)
   assert.equal((await request('/api/roommates/new-roommate', 'PUT', roommate, users[2].cookie)).status, 200)
   for (const invalid of [{ electric: 500 }, { electric: 6001 }, { water: 500 }, { water: 25001 }, { internet: 500 }, { internet: 150001 }]) {

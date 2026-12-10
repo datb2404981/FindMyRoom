@@ -93,6 +93,12 @@ test('utility price warnings appear while typing and clear when corrected', asyn
   const electric = page.getByLabel('Tiền điện (đ/kWh) *', { exact: true })
   const water = page.getByLabel('Tiền nước (đ/m³) *', { exact: true })
   const internet = page.getByLabel('Tiền internet (đ/tháng)', { exact: true })
+  const rent = page.getByLabel('Tiền trọ (đ) *', { exact: true })
+
+  await rent.fill('200')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền trọ' })).toContainText('200.000')
+  await rent.fill('201')
+  await expect(page.locator('.error').filter({ hasText: 'Tiền trọ' })).toHaveCount(0)
 
   await electric.fill('7')
   await expect(page.locator('.error').filter({ hasText: 'Tiền điện' })).toContainText('6.000')

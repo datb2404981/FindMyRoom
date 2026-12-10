@@ -1,6 +1,6 @@
 import { ensureStudent } from './student-profile.js'
 import { jsonCollection, roommateFields, readRows } from './json-collection.js'
-import { utilityPriceError } from '../utility-prices.js'
+import { utilityPriceError, roommateRentError } from '../utility-prices.js'
 
 const fail = (status, message) => Object.assign(new Error(message), { status })
 function ageFromBirth(birth) {
@@ -69,6 +69,10 @@ export function roommateStore({ file, imagesFile, linksFile, catalogFile, studen
     for (const key of ['price', 'electric', 'water', 'internet', 'people']) {
       post[key] = Number(body[key] || 0)
       if (!Number.isFinite(post[key]) || post[key] < 0 || post[key] > (key === 'people' ? 999999999 : 999999999000) || (['price', 'people'].includes(key) && !post[key]) || (key === 'people' && !Number.isInteger(post[key]))) throw fail(400, 'Giá và số người không hợp lệ.')
+      if (key === 'price') {
+        const rentError = roommateRentError(post[key])
+        if (rentError) throw fail(400, rentError)
+      }
       const priceError = utilityPriceError(key, post[key])
       if (priceError) throw fail(400, priceError)
     }

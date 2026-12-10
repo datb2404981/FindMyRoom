@@ -20,3 +20,16 @@ export function updateUtilityPriceError(errors, field, value) {
   if (error) errors[field] = error
   else if (errors[field]?.startsWith(utilityPriceRanges[field]?.label || '\0')) delete errors[field]
 }
+
+export function roommateRentError(value) {
+  if (value === '' || value == null) return ''
+  return Number.isFinite(Number(value)) && Number(value) > 200000
+    ? ''
+    : 'Tiền trọ phải lớn hơn 200.000đ.'
+}
+
+export function updateRoommateRentError(errors, value) {
+  const error = roommateRentError(value)
+  if (error) errors.price = error
+  else if (errors.price === 'Tiền trọ phải lớn hơn 200.000đ.') delete errors.price
+}

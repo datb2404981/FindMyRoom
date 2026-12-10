@@ -9,7 +9,7 @@ import { rentalStatuses as statuses, rentalStatus } from '../rental-status'
 import { optimizeStoredPhoto } from '../image-storage'
 import universities from '../../data/university.json'
 import { houseDirectory, loadHouses } from '../houses'
-import { utilityPriceError, updateUtilityPriceError } from '../../utility-prices.js'
+import { utilityPriceError, updateUtilityPriceError, roommateRentError, updateRoommateRentError } from '../../utility-prices.js'
 
 const props = defineProps({ post: { type: Object, required: true }, saveError: { type: String, default: '' }, saving: { type: Boolean, default: false } })
 const emit = defineEmits(['close', 'save'])
@@ -36,11 +36,14 @@ const tab = ref('general'), errors = reactive({}), uploading = ref(false), image
 watch(() => [form.electric, form.water, form.internet], () => {
   for (const key of ['electric', 'water', 'internet']) updateUtilityPriceError(errors, key, form[key])
 })
+watch(() => form.price, value => {
+  if (roommate) updateRoommateRentError(errors, value)
+})
 const activeHint = ref('')
 const fieldHints = {
   title: 'Nhập từ 15 đến 255 ký tự.', moveIn: 'Không chọn ngày trong quá khứ.',
   people: 'Nhập số từ 1 trở lên.', area: 'Nhập diện tích phòng, tối thiểu 1 m².',
-  price: 'Nhập tiền thuê phòng.', perPerson: 'Nhập tiền trọ mỗi người.',
+  price: roommate ? 'Tiền trọ phải lớn hơn 200.000đ.' : 'Nhập tiền thuê phòng.', perPerson: 'Nhập tiền trọ mỗi người.',
   electric: '1.000–6.000đ/kWh; ví dụ 3.000đ.', water: '1.000–25.000đ/m³; ví dụ 18.000đ.', internet: '1.000–150.000đ/tháng; để trống hoặc nhập 0 nếu miễn phí.', deposit: 'Không bắt buộc; nhập tiền cọc.',
   other: 'Mô tả khoản phí khác, tối đa 255 ký tự.', desc: 'Mô tả phòng, tối đa 255 ký tự.',
   habits: 'Nêu thói quen hoặc mong muốn ở bạn cùng phòng.', address: 'Nhập số nhà, tên đường và khu vực.',
@@ -126,7 +129,9 @@ async function save() {
     const missing = form[key] === '' || form[key] == null
     if ((required && missing) || (!missing && (!Number.isFinite(Number(form[key])) || Number(form[key]) < min))) errors[key] = `Vui lòng nhập số từ ${min} trở lên.`
     if (!missing && ['area', 'count', 'people'].includes(key) && !Number.isInteger(Number(form[key]))) errors[key] = 'Vui lòng nhập số nguyên.'
-    const priceError = utilityPriceError(key, form[key])
+    const priceError = roommate && key === 'price'
+      ? roommateRentError(form[key])
+      : utilityPriceError(key, form[key])
     if (priceError) errors[key] = priceError
   }
   const errorKeys = Object.keys(errors)

@@ -133,6 +133,19 @@ test("student home keeps its landing content and searches only rental rooms on t
   await expect(page.locator(".group-houses")).toHaveCount(0);
 });
 
+test("keyword search accepts up to 255 characters and rejects longer query URLs", async ({ page }) => {
+  await page.goto("/#/");
+  const keywordInput = page.getByRole("textbox", { name: "Từ khóa tìm kiếm", exact: true });
+  await expect(keywordInput).toHaveAttribute("maxlength", "255");
+  await keywordInput.fill("#!)(@*!)(@$*");
+  await page.locator(".header-search-bar").getByRole("button", { name: "Tìm kiếm", exact: true }).click();
+  await expect(page.getByText("Từ khóa không hợp lệ. Vui lòng nhập lại.", { exact: true })).toBeVisible();
+  await page.goto(`/#/?search=1&q=${"a".repeat(255)}`);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.goto(`/#/?search=1&q=${"a".repeat(256)}`);
+  await expect(page.getByRole("alert")).toContainText("tối đa 255 ký tự");
+});
+
 test("no matches and invalid searches have separate recoverable states on home", async ({
   page,
 }) => {

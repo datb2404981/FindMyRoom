@@ -557,7 +557,7 @@ test("roommate posting validates, retains draft and unlocks management only for 
   await page.getByLabel("Tiêu đề bài đăng *").fill("Tìm bạn ở ghép kiểm thử");
   await page.getByLabel("Ngày có thể chuyển vào *").fill("2027-12-10");
   for (const label of ["Diện tích (m²) *", "Tiền trọ (đ) *", "Dự kiến giá/người (đ) *"])
-    await page.getByLabel(label, { exact: true }).fill("100");
+    await page.getByLabel(label, { exact: true }).fill(label === "Tiền trọ (đ) *" ? "201" : "100");
   await page.getByLabel("Tiền điện (đ/kWh) *", { exact: true }).fill("1");
   await page.getByLabel("Tiền nước (đ/m³) *", { exact: true }).fill("10");
   await page

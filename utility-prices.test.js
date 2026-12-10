@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { utilityPriceError, updateUtilityPriceError } from './utility-prices.js'
+import { roommateRentError, utilityPriceError, updateUtilityPriceError } from './utility-prices.js'
 
 test('utility price ranges include boundaries, reject 500đ, and allow free internet', () => {
   for (const [field, value] of [['electric', 1000], ['electric', 6000], ['water', 1000], ['water', 25000], ['internet', 1000], ['internet', 150000], ['internet', 0], ['internet', '']]) {
@@ -22,4 +22,9 @@ test('live errors clear as soon as the value is valid or internet is free', () =
   updateUtilityPriceError(errors, 'internet', 0)
   assert.equal(errors.internet, undefined)
   assert.equal(errors.title, 'Keep this error')
+})
+
+test('roommate total rent must be strictly greater than 200,000 đồng', () => {
+  assert.match(roommateRentError(200000), /lớn hơn 200\.000đ/)
+  assert.equal(roommateRentError(201000), '')
 })

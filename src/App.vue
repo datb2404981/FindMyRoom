@@ -124,6 +124,7 @@ function onPostClick() {
           ref="headerSearchInput"
           v-model="searchState.keyword"
           type="text"
+          maxlength="255"
           aria-label="Từ khóa tìm kiếm"
           placeholder="Tìm kiếm phòng trọ, khu vực..."
           :aria-invalid="!!headerSearchError"

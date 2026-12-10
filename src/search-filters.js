@@ -63,7 +63,8 @@ export function searchQueryError(query) {
     if (Array.isArray(query[key])) return 'Mỗi từ khóa hoặc địa điểm chỉ được có một giá trị.'
   }
   const keyword = typeof query.q === 'string' ? query.q.trim() : ''
-  if (keyword.length > 120 || /[\u0000-\u001f\u007f]/.test(keyword) || (keyword && !/[\p{L}\p{N}]/u.test(keyword))) return 'Nhập từ khóa có chữ hoặc số, tối đa 120 ký tự.'
+  if (keyword.length > 255) return 'Nhập từ khóa tối đa 255 ký tự.'
+  if (/[\u0000-\u001f\u007f]/.test(keyword) || (keyword && !/[\p{L}\p{N}]/u.test(keyword))) return 'Từ khóa không hợp lệ. Vui lòng nhập lại.'
   if (query.school && !schools.some(school => school.id === query.school)) return 'Vui lòng chọn trường học trong danh sách.'
   if (query.district && !districts.includes(query.district)) return 'Vui lòng chọn khu vực trong danh sách.'
   if (query.school && query.district) return 'Chọn tìm theo trường học hoặc theo khu vực.'
